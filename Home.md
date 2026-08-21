@@ -9,12 +9,12 @@
 
 ## Índice de la Wiki
 
-1. [Resumen General](01-Resumen-General)
-2. [Solución Propuesta](02-Solucion-Propuesta)
-3. [Configuración Experimental, Resultados y Análisis](03-Configuracion-Experimental-Resultados)
-4. [Autoevaluación del Protocolo de Pruebas](04-Autoevaluacion-Protocolo-Pruebas)
-5. [Conclusiones, Retos y Trabajo Futuro](05-Conclusiones)
-6. [Anexos](06-Anexos)
+1. [Resumen General](1.-Resumen-‐-Motivación)
+2. [Solución Propuesta](2.-Solución-Propuesta)
+3. [Configuración Experimental, Resultados y Análisis](3.-Configuración-experimental-resultados)
+4. [Autoevaluación del Protocolo de Pruebas](4.-Autoevaluación-protocolo-pruebas)
+5. [Conclusiones, Retos y Trabajo Futuro](Conclusiones)
+6. [Anexos](Anexos)
 7. [Uso de Inteligencia Artificial](07-Uso-de-IA)
 
 ---
