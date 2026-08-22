@@ -21,4 +21,4 @@ Esta wiki está organizada en 7 páginas, siguiendo la estructura exigida por el
 7. Uso de herramientas de IA (sección obligatoria)
 
 ---
-**Referencias citadas en esta página:** ver [página 5 — Referencias](05-Conclusiones-y-Referencias).
+**Referencias citadas en esta página:** ver [página 5 — Referencias](05‐Conclusiones‐y‐Referencias).
