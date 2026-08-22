@@ -80,10 +80,11 @@ riesgoLuz = (luzDetectada == LOW) ? 1 : 0;
 
 ## 3.3 Resultados y análisis (plantilla a completar por el equipo)
 
-| Caso | Nivel (%) | Temp (°C) | Humedad (%) | LDR (HIGH/LOW) | Score | Estado esperado | Estado obtenido |
+| Caso | Nivel (%) | Temp (°C) | Humedad (%) | LDR | Score | Estado esperado | Estado obtenido |
 |---|---|---|---|---|---|---|---|
-| 1 - Normal | | | | | | Verde | |
-| 2 - Alerta | | | | | | Amarillo | |
-| 3 - Crítico | | | | | | Rojo+buzzer | |
+| 1 - Normal | *(pendiente)* | *(pendiente)* | *(pendiente)* | *(pendiente)* | *(pendiente)* | Verde | *(pendiente)* |
+| 2 - Alerta | 76.68 | 22.39 | 47.95 | 159 | 0.80 | Amarillo | ALERTA ✅ |
+| 3 - Crítico | 0.00 | 22.40 | 47.96 | 1712 | 1.70 | Rojo+buzzer | CRITICO ✅ |
 
-*(Completar con capturas reales del Monitor Serial de Wokwi.)*
+<img width="352" height="483" alt="Captura de pantalla 2026-08-22 171654" src="https://github.com/user-attachments/assets/d48c3ce3-6cc6-47ea-9f56-0cf59199e363" />
+
