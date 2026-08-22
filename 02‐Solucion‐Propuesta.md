@@ -74,7 +74,7 @@ Actuación: LEDs + buzzer (tone) + OLED + log Serial
 
 ### 2.3.1 Variables de entrada y su rol
 
-El código implementado (ver [Anexos](06-Anexos)) evalúa **4 variables** en lugar de fusionarlas en un solo índice de evaporación: nivel de agua, temperatura, humedad relativa y luz (LDR digital), cada una con su propio sub-puntaje de riesgo discreto y su propio peso.
+El código implementado (ver [Anexos](06‐Anexos)) evalúa **4 variables** en lugar de fusionarlas en un solo índice de evaporación: nivel de agua, temperatura, humedad relativa y luz (LDR digital), cada una con su propio sub-puntaje de riesgo discreto y su propio peso.
 
 | Variable | Sensor (simulación Wokwi) | Peso | Sub-puntaje posible | Justificación del peso |
 |---|---|---|---|---|
@@ -187,7 +187,7 @@ Pines usados en el código real del equipo:
 | LDR (módulo digital) | GPIO 34 | `digitalRead`, `pinMode(LDR_PIN, INPUT)`. El umbral de sensibilidad a la luz se calibra en el trimmer físico del módulo, no en el código. |
 | Buzzer activo | GPIO 14 | `tone()`/`noTone()` |
 
-Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (enlace en [Anexos](06-Anexos)).
+Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (enlace en [Anexos](06‐Anexos)).
 
 ## 2.6 Estándares de diseño de ingeniería aplicados
 - Comunicación I2C estándar (BMP180 y OLED comparten bus, direcciones distintas).
