@@ -4,7 +4,7 @@
 
 Esta sección responde, constante por constante, la pregunta que más va a hacer el jurado: **"¿por qué ese número y no otro?"**
 
-> **Nota:** en la simulación de Wokwi, las lecturas de temperatura y humedad provienen del **DHT22** (no del BME280, no disponible en el simulador — ver [página 2, sección 2.0](02-Solucion-Propuesta)). Los umbrales `TEMP_RIESGO`, `HUM_ALERTA` y `HUM_CRITICA` descritos abajo aplican sobre las lecturas del DHT22, ya que corresponden a la misma variable física (temperatura y humedad relativa del aire) y a las mismas fuentes bibliográficas.
+> **Nota:** en la simulación de Wokwi, las lecturas de temperatura y humedad provienen del **DHT22** (no del BME280, no disponible en el simulador — ver [página 2, sección 2.0](02‐Solucion‐Propuesta)). Los umbrales `TEMP_RIESGO`, `HUM_ALERTA` y `HUM_CRITICA` descritos abajo aplican sobre las lecturas del DHT22, ya que corresponden a la misma variable física (temperatura y humedad relativa del aire) y a las mismas fuentes bibliográficas.
 
 ---
 
