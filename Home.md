@@ -1,26 +1,24 @@
-# Sistema IoT de Monitoreo de Disponibilidad y Escasez de Agua — Sabana Centro, Cundinamarca
+# Sistema IoT de Monitoreo de Riesgo Hídrico — Sabana Centro (Cundinamarca)
 
-**Curso:** Internet de las Cosas — Facultad de Ingeniería, Universidad de La Sabana (2026-2)
-**Challenge #1**
-**Equipo #:** _(completar)_
-**Integrantes:** _(nombre completo — rol principal)_
+**IoT 262 · 2026-2 · Challenge #1 · Universidad de La Sabana**
+**Docente:** Andres Felipe Beltran Pulido
 
----
+Bienvenidos a la wiki del proyecto. Aquí documentamos el diseño, desarrollo, simulación y validación de un prototipo IoT de bajo costo, sin uso de redes de comunicación, que monitorea el nivel de agua, la temperatura, la humedad relativa y la presencia de luz de un punto de almacenamiento hídrico, y emite una alerta física (in situ) cuando el riesgo de desabastecimiento es alto.
 
-## Índice de la Wiki
+## Índice de páginas
 
-1. [Resumen General](1.-Resumen-‐-Motivación)
-2. [Solución Propuesta](2.-Solución-Propuesta)
-3. [Configuración Experimental, Resultados y Análisis](3.-Configuración-experimental-resultados)
-4. [Autoevaluación del Protocolo de Pruebas](4.-Autoevaluación-protocolo-pruebas)
-5. [Conclusiones, Retos y Trabajo Futuro](5.-Conclusiones)
-6. [Anexos](Anexos)
-7. [Uso de Inteligencia Artificial](07-Uso-de-IA)
+1. [Resumen, motivación y justificación](01-Resumen-y-Motivacion)
+2. [Solución propuesta](02-Solucion-Propuesta) — restricciones, arquitectura, criterios de diseño, UML, esquemático
+3. [Configuración experimental y calibración](03-Configuracion-Experimental-y-Calibracion) — **de dónde sale cada número del código**
+4. [Autoevaluación del protocolo de pruebas](04-Autoevaluacion)
+5. [Conclusiones, retos, trabajo futuro y referencias](05-Conclusiones-y-Referencias)
+6. [Anexos: código fuente documentado](06-Anexos)
+7. [Uso de herramientas de IA](07-Uso-de-IA)
 
----
+## Equipo
 
-## Video demostrativo
-_(enlace al video, máx. 5 min, reproducible dentro de Teams sin descarga)_
-
-## Repositorio de código
-_(enlace a la carpeta /src o /firmware del repo)_
+| Integrante | Rol | Contribución principal |
+| Manuel Carreño | Lider | Simulación del proyecto y Montaje |
+| Camilo Gutierrez | Colaborador | Grabación y edición del video, Compra de Materiales y Montaje |
+| Daniel Sanabria | Colaboador | Documentación de la Wiki, Montaje, Maqueta |
+|
