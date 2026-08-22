@@ -13,7 +13,7 @@
 - Diferenciar claramente qué constantes están basadas en literatura y cuáles son decisiones operativas del equipo, para no sobre-representar el rigor de la calibración ante el jurado (ver [página 3](03‐Configuracion‐Experimental‐y‐Calibracion)).
 
 ## 5.3 Trabajo futuro
-- Corregir el manejo de fallos del HC-SR04 para que un timeout fuerce el peor caso de riesgo, no el mejor (ver [Autoevaluación](04-Autoevaluacion)).
+- Corregir el manejo de fallos del HC-SR04 para que un timeout fuerce el peor caso de riesgo, no el mejor (ver [Autoevaluación](04‐Autoevaluacion)).
 - Agregar filtrado (mediana o promedio) a las lecturas del HC-SR04 para mayor estabilidad en hardware físico.
 - Calibrar `TEMP_RIESGO`, `HUM_ALERTA`, `HUM_CRITICA` y el trimmer del módulo LDR con datos reales de varios días de operación en el punto de despliegue.
 - Considerar migrar de sub-puntajes discretos a una normalización continua (0-1) por variable, si se requiere mayor sensibilidad entre estados.
