@@ -168,7 +168,7 @@ void loop() {
 [Simulación Wokwi](https://wokwi.com/projects/472298863408540673)
 
 ## 6.3 Fotos del circuito físico
-<img width="1600" height="1200" alt="WhatsApp Image 2026-08-22 at 15 55 47" src="https://github.com/user-attachments/assets/12bb2859-397d-4d97-bb64-55cce1f5ee48" />
+<img width="1600" height="300" alt="WhatsApp Image 2026-08-22 at 15 55 47" src="https://github.com/user-attachments/assets/12bb2859-397d-4d97-bb64-55cce1f5ee48" />
 
 
 ## 6.4 Video demostrativo
