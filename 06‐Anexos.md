@@ -167,11 +167,8 @@ void loop() {
 ## 6.2 Proyecto Wokwi
 [Simulación Wokwi](https://wokwi.com/projects/472298863408540673)
 
-## 6.3 Esquemático (`diagram.json`)
-*(Adjuntar o enlazar el archivo `diagram.json` exportado desde Wokwi.)*
-
-## 6.4 Fotos del circuito físico
+## 6.3 Fotos del circuito físico
 *(Agregar una vez se disponga del HC-SR04 y el LDR físicos.)*
 
-## 6.5 Video demostrativo
-*(Enlazar el video, máx. 5 minutos, mostrando los tres estados de alerta: Normal, Alerta, Crítico, con todos los integrantes en cámara.)*
+## 6.4 Video demostrativo
+[Video](https://drive.google.com/file/d/1P2EVXW7vv0kwAGzXGNZH_OP_AUegjNyq/view?usp=sharing&t=2.583)
