@@ -191,7 +191,7 @@ Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (
 
 ## 2.6 Estándares de diseño de ingeniería aplicados
 - Comunicación I2C estándar (BMP180 y OLED comparten bus, direcciones distintas).
-- Manejo explícito de lecturas inválidas del HC-SR04 (`duracion == 0 → return -1`), evitando que un fallo de sensor produzca un `nivelPorc` erróneo silencioso (ver limitación relacionada en [Autoevaluación](04-Autoevaluacion)).
+- Manejo explícito de lecturas inválidas del HC-SR04 (`duracion == 0 → return -1`), evitando que un fallo de sensor produzca un `nivelPorc` erróneo silencioso (ver limitación relacionada en [Autoevaluación](04‐Autoevaluacion)).
 - Separación de responsabilidades en el código (lectura, clasificación, fusión, actuación) para facilitar mantenibilidad y pruebas.
 - Uso de resistencias limitadoras de corriente en LEDs conforme a buenas prácticas de protección de componentes.
 - Sustitución trazable y documentada de componentes por disponibilidad del entorno de simulación (BME280 → DHT22 + BMP180), sin alterar la lógica de decisión.
