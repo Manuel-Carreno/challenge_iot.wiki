@@ -7,7 +7,7 @@ El diseño original contemplaba un **BME280** (temperatura + humedad + presión 
 - **DHT22** (pin GPIO 15): temperatura + humedad relativa (reemplaza la función principal del BME280 para efectos del cálculo de riesgo).
 - **BMP180** (I2C): temperatura + presión atmosférica. En el código, `bmp.readTemperature()` se calcula pero **no se usa** en la lógica de riesgo (queda como dato calculado sin propósito activo); la presión sí se reporta por Serial y OLED como dato informativo, igual que en el diseño original.
 
-**Esta sustitución no cambia la lógica de fusión de señales** (`riesgoTemp` y `riesgoHum` siguen usando los mismos umbrales — ver [página 3](03-Configuracion-Experimental-y-Calibracion)); solo cambia de dónde vienen las lecturas: la temperatura de riesgo (`tempDHT`) y la humedad vienen del DHT22, no del BME280. Se documenta como una decisión de diseño justificada por **restricción de disponibilidad de componentes en el entorno de simulación**, no como un cambio de criterio técnico.
+**Esta sustitución no cambia la lógica de fusión de señales** (`riesgoTemp` y `riesgoHum` siguen usando los mismos umbrales — ver [página 3](03‐Configuracion‐Experimental‐y‐Calibracion)); solo cambia de dónde vienen las lecturas: la temperatura de riesgo (`tempDHT`) y la humedad vienen del DHT22, no del BME280. Se documenta como una decisión de diseño justificada por **restricción de disponibilidad de componentes en el entorno de simulación**, no como un cambio de criterio técnico.
 
 ## 2.1 Restricciones de diseño identificadas
 
