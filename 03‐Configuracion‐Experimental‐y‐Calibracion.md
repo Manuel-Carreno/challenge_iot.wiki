@@ -68,7 +68,7 @@ riesgoLuz = (luzDetectada == LOW) ? 1 : 0;
 | `TEMP_RIESGO` | 20.0 °C | Dato climático directo | IDEAM vía Infobae [1] |
 | `HUM_ALERTA` / `HUM_CRITICA` | 50 / 40 % | Dato climático + margen amplio de diseño | OGA-UNAL [2] + IDEAM (caracterización climática) |
 | Umbral de luz | — (calibración por hardware) | Dato climático como referencia conceptual + calibración física en el módulo | UPME/IDEAM vía energiasolarcolombia.com [3] |
-| Pesos (0.45/0.25/0.15/0.15) | — | Decisión de diseño del equipo | Criterio propio (ver [página 2](02-Solucion-Propuesta)) |
+| Pesos (0.45/0.25/0.15/0.15) | — | Decisión de diseño del equipo | Criterio propio (ver [página 2](02‐Solucion‐Propuesta)) |
 | Umbrales `scoreFinal` (1.2 / 0.5) | — | Decisión de diseño del equipo | Criterio propio sobre el rango teórico del score |
 
 ## 3.2 Protocolo de pruebas en Wokwi
