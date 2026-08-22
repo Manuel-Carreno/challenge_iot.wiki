@@ -18,7 +18,7 @@ Bienvenidos a la wiki del proyecto. Aquí documentamos el diseño, desarrollo, s
 ## Equipo
 
 | Integrante | Rol | Contribución principal |
-| Manuel Carreño | Lider | Simulación del proyecto y Montaje |
-| Camilo Gutierrez | Colaborador | Grabación y edición del video, Compra de Materiales y Montaje |
-| Daniel Sanabria | Colaboador | Documentación de la Wiki, Montaje, Maqueta |
-|
+|---|---|---|
+| Manuel Carreño | Líder | Simulación del proyecto y montaje |
+| Camilo Gutiérrez | Colaborador | Grabación y edición del video, compra de materiales y montaje |
+| Daniel Sanabria | Colaborador | Documentación de la Wiki, montaje y maqueta |
