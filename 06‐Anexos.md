@@ -165,7 +165,7 @@ void loop() {
 ```
 
 ## 6.2 Proyecto Wokwi
-*(Pegar aquí el enlace público al proyecto de Wokwi: `https://wokwi.com/projects/...`)*
+*(Proyecto de Wokwi: `https://wokwi.com/projects/472298863408540673`)*
 
 ## 6.3 Esquemático (`diagram.json`)
 *(Adjuntar o enlazar el archivo `diagram.json` exportado desde Wokwi.)*
