@@ -10,7 +10,7 @@
 - Adquisición física del HC-SR04 y el LDR: no disponibles al momento de esta entrega; el desarrollo y validación funcional se apoyó completamente en Wokwi.
 - El BME280 tampoco está disponible como componente en Wokwi, lo que exigió sustituirlo por DHT22 + BMP180 sin alterar los umbrales de temperatura/humedad ya definidos.
 - Definición de umbrales climáticos representativos sin datos propios de campo, resuelta usando referencias del IDEAM, la UPME y la UNAL.
-- Diferenciar claramente qué constantes están basadas en literatura y cuáles son decisiones operativas del equipo, para no sobre-representar el rigor de la calibración ante el jurado (ver [página 3](03-Configuracion-Experimental-y-Calibracion)).
+- Diferenciar claramente qué constantes están basadas en literatura y cuáles son decisiones operativas del equipo, para no sobre-representar el rigor de la calibración ante el jurado (ver [página 3](03‐Configuracion‐Experimental‐y‐Calibracion)).
 
 ## 5.3 Trabajo futuro
 - Corregir el manejo de fallos del HC-SR04 para que un timeout fuerce el peor caso de riesgo, no el mejor (ver [Autoevaluación](04-Autoevaluacion)).
@@ -29,7 +29,7 @@
 
 [3] Energía Solar Colombia, "Tablas de radiación solar en Colombia," con datos base del Atlas de Radiación Solar UPME/IDEAM (2005) y series TerraClimate (1980–2020) de la UPME. [En línea]. Disponible: https://energiasolarcolombia.com/radiacion-solar/tablas-de-radiacion-solar-en-colombia/
 
-[4] Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM), "Hoja metodológica del Índice de Uso del Agua (IUA), versión 1.3," 2023. [En línea]. Disponible: https://bart.ideam.gov.co/indiecosistemas/ind/agua/hm/HM_IUA.pdf — usada como referencia metodológica para el enfoque de clasificación gradual del riesgo (ver [página 3](03-Configuracion-Experimental-y-Calibracion), sección 3.1.2).
+[4] Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM), "Hoja metodológica del Índice de Uso del Agua (IUA), versión 1.3," 2023. [En línea]. Disponible: https://bart.ideam.gov.co/indiecosistemas/ind/agua/hm/HM_IUA.pdf — usada como referencia metodológica para el enfoque de clasificación gradual del riesgo (ver [página 3](03‐Configuracion‐Experimental‐y‐Calibracion), sección 3.1.2).
 
 [5] Ministerio de Ambiente y Desarrollo Sostenible, "Gobierno confirma inicio del fenómeno de El Niño y alerta sobre su alcance," jun. 2026.
 
