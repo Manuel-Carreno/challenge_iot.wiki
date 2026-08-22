@@ -8,7 +8,7 @@ Bienvenidos a la wiki del proyecto. Aquí documentamos el diseño, desarrollo, s
 ## Índice de páginas
 
 1. [Resumen, motivación y justificación](01‐Resumen‐y‐Motivacion)
-2. [Solución propuesta](2. Solución Propuesta) — restricciones, arquitectura, criterios de diseño, UML, esquemático
+2. [Solución propuesta](2.Solución Propuesta) — restricciones, arquitectura, criterios de diseño, UML, esquemático
 3. [Configuración experimental y calibración](03-Configuracion-Experimental-y-Calibracion) — **de dónde sale cada número del código**
 4. [Autoevaluación del protocolo de pruebas](04-Autoevaluacion)
 5. [Conclusiones, retos, trabajo futuro y referencias](05-Conclusiones-y-Referencias)
