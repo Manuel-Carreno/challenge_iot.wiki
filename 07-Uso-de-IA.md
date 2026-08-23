@@ -8,7 +8,7 @@ Claude (Anthropic), modelo Sonnet, a través de la interfaz de chat de claude.ai
 ## 7.2 Enlace o transcripción de la conversación
 1. [Proyecto y Wiki](https://claude.ai/share/1bf3fd3f-a256-4caa-94f6-efc8b61bc24f)
 2. [Componentes](https://claude.ai/share/817d3da5-1703-4f28-9c8f-3c8b062886c8)
-3. [Código](URL )
+3. [Código](https://claude.ai/share/29f353da-fa28-409a-b64d-0004c60d49c0)
 ## 7.3 ¿Para qué se usó la IA en este proyecto?
 
 El código fuente del sistema (lectura de sensores, lógica de clasificación de riesgo por variable, fusión ponderada y actuación de LEDs/buzzer) fue **escrito y probado por el equipo de forma independiente en Wokwi**, sin intervención de la IA. La IA se usó únicamente como apoyo posterior, en las siguientes tareas:
