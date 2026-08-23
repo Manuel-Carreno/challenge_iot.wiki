@@ -17,7 +17,7 @@ El diseño original contemplaba un **BME280** (temperatura + humedad + presión 
 | Económica | Como se debian usar componentes de bajo costo, para la parte de medición solar usualmente esta se mide con un piranometro, el cual tiene un precio que se salia del presupuesto del proyecto y por eso decidimos usar un ldr. |
 | Espacio | El sistema debe caber junto a un tanque o reservorio pequeño; la maqueta usa un recipiente reducido (`ALTURA_TANQUE_CM`), no el tanque real. |
 | Escalabilidad | La lógica de fusión y los umbrales son constantes parametrizables, adaptables a tanques de distinto tamaño sin cambiar la lógica del código. |
-| Disponibilidad de componentes | Unicamente para la simulación el BME280 no está disponible en Wokwi, entonces se sustituyó por DHT22 + BMP180 (ver 2.0), sin alterar la lógica de riesgo. |
+| Disponibilidad de componentes | **Unicamente para la simulación** el BME280 no está disponible en Wokwi, entonces se sustituyó por DHT22 + BMP180 (ver 2.0), sin alterar la lógica de riesgo. |
 | Temporal | En terminos de tiempo de respuesta, nuestro proyecto no esta sujeto a problemas de tiempo real critico, dado que las variables que se miden cambian en escalas de horas o días, no de milisegundos. Por eso, se actualiza cada dos segundos tanto en el serial monitor como en la pantalla oled. |
 | Regulatoria/seguridad | En terminos de seguridad, todo el montaje se mantuvo alejado del agua (excepto para una prueba que realizamos con el recipiente donde el HC-SR04 midio el nivel del agua, pero todo estuvo controlado), durante la presentacion final se hara uso de un contenedor pequeño solo para la demo final. |
 
@@ -73,12 +73,12 @@ Actuación: LEDs + buzzer (tone) + OLED + log Serial
 
 El código implementado (ver [Anexos](06‐Anexos)) evalúa **4 variables** en lugar de fusionarlas en un solo índice de evaporación: nivel de agua, temperatura, humedad relativa y luz (LDR digital), cada una con su propio sub-puntaje de riesgo discreto y su propio peso.
 
-| Variable | Sensor (simulación Wokwi) | Peso | Sub-puntaje posible | Justificación del peso |
+| Variable | Sensor | Peso | Sub-puntaje posible | Justificación del peso |
 |---|---|---|---|---|
-| Nivel de agua | HC-SR04 | **0.45** | 0, 1, 2 | Es la variable con mayor peso porque representa la disponibilidad física directa del recurso — es el dato "más real" del sistema. |
-| Humedad relativa | BME180| **0.25** | 0, 1, 2 | Segunda en peso: una humedad muy por debajo de lo normal en la sabana es un indicador fuerte de sequía atmosférica sostenida. |
-| Temperatura | BME180| **0.15** | 0, 1 | Peso menor porque es una señal binaria (hay o no hay anomalía de calor), no gradual. |
-| Luz (digital) | LDR + módulo comparador | **0.15** | 0, 1 | Mismo peso que temperatura: ambas son señales de "energía disponible para evaporar", complementarias entre sí. |
+| Nivel de agua | HC-SR04 | **0.45** | 0, 1, 2 | Mayor peso porque representa la disponibilidad física directa del recurso. |
+| Humedad relativa | BME280 | **0.25** | 0, 1, 2 | Humedad muy por debajo de lo normal es indicador fuerte de sequía atmosférica. |
+| Temperatura | BME280 | **0.15** | 0, 1 | Señal binaria (hay o no anomalía de calor), no gradual. |
+| Luz (analógica) | LDR | **0.15** | 0, 1 | Energía disponible para evaporar. |
 
 **Nota de diseño:** esta implementación **no calcula un índice de evaporación combinando temperatura y radiación en un solo número**; en su lugar, temperatura y luz se evalúan como riesgos binarios independientes (`riesgoTemp`, `riesgoLuz`) y se suman ponderados directamente.
 
