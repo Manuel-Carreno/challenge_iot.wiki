@@ -18,7 +18,7 @@ Esta wiki está organizada en 7 páginas, siguiendo la estructura exigida por el
 4. Autoevaluación del protocolo de pruebas
 5. Conclusiones, retos, trabajo futuro y referencias
 6. Anexos: código fuente completamente documentado
-7. Uso de herramientas de IA (sección obligatoria)
+7. Uso de herramientas de IA 
 
 ---
 **Referencias citadas en esta página:** ver [página 5 — Referencias](05‐Conclusiones‐y‐Referencias).
