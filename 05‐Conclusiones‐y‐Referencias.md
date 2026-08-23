@@ -7,19 +7,17 @@
 - Documentar explícitamente la sustitución BME280 → DHT22 + BMP180, y el uso de un módulo LDR digital calibrado por hardware en vez de un umbral analógico en software, demuestra manejo transparente de las limitaciones y decisiones del entorno de desarrollo, sin comprometer la validez de la lógica de decisión.
 
 ## 5.2 Retos durante el desarrollo
-- Adquisición física del HC-SR04 y el LDR: no disponibles al momento de esta entrega; el desarrollo y validación funcional se apoyó completamente en Wokwi.
-- El BME280 tampoco está disponible como componente en Wokwi, lo que exigió sustituirlo por DHT22 + BMP180 sin alterar los umbrales de temperatura/humedad ya definidos.
+- Adquisición física de un modulo de medición de radiación solar: Este sensor no se consiguio (principalmente por el precio), pero fue solucionado con la compra del LDR.
+- El BME280 no está disponible como componente en Wokwi, lo que exigió sustituirlo por DHT22 + BMP180 sin alterar los umbrales de temperatura/humedad ya definidos.
 - Definición de umbrales climáticos representativos sin datos propios de campo, resuelta usando referencias del IDEAM, la UPME y la UNAL.
-- Diferenciar claramente qué constantes están basadas en literatura y cuáles son decisiones operativas del equipo, para no sobre-representar el rigor de la calibración ante el jurado (ver [página 3](03‐Configuracion‐Experimental‐y‐Calibracion)).
+- Diferenciar claramente qué constantes están basadas en literatura y cuáles son decisiones operativas del equipo
+ (ver [página 3](03‐Configuracion‐Experimental‐y‐Calibracion)).
 
 ## 5.3 Trabajo futuro
-- Corregir el manejo de fallos del HC-SR04 para que un timeout fuerce el peor caso de riesgo, no el mejor (ver [Autoevaluación](04‐Autoevaluacion)).
+- Corregir el manejo de fallos del HC-SR04 para que detecte de mejor manera el nivel del agua (ver [Autoevaluación](04‐Autoevaluacion)).
 - Agregar filtrado (mediana o promedio) a las lecturas del HC-SR04 para mayor estabilidad en hardware físico.
 - Calibrar `TEMP_RIESGO`, `HUM_ALERTA`, `HUM_CRITICA` y el trimmer del módulo LDR con datos reales de varios días de operación en el punto de despliegue.
-- Considerar migrar de sub-puntajes discretos a una normalización continua (0-1) por variable, si se requiere mayor sensibilidad entre estados.
-- Añadir registro histórico en memoria no volátil (SPIFFS) para análisis de tendencias sin necesidad de red.
-- Evaluar el reemplazo de DHT22 + BMP180 por un BME280 real en la implementación física final, si se consigue el componente, para mayor precisión y un solo sensor I2C en vez de dos.
-- Eliminar o aprovechar la variable `tempBMP`, actualmente calculada pero no utilizada en la lógica.
+- Guardar un registro histórico de los datos medidos mediante el uso de redes.
 
 ## 5.4 Referencias
 
@@ -31,12 +29,6 @@
 
 [4] Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM), "Hoja metodológica del Índice de Uso del Agua (IUA), versión 1.3," 2023. [En línea]. Disponible: https://bart.ideam.gov.co/indiecosistemas/ind/agua/hm/HM_IUA.pdf — usada como referencia metodológica para el enfoque de clasificación gradual del riesgo (ver [página 3](03‐Configuracion‐Experimental‐y‐Calibracion), sección 3.1.2).
 
-[5] Ministerio de Ambiente y Desarrollo Sostenible, "Gobierno confirma inicio del fenómeno de El Niño y alerta sobre su alcance," jun. 2026.
+[5] Caracol Radio, "Fenómeno del Niño: los municipios en Cundinamarca con mayor riesgo de desabastecimiento de agua," [En línea]. Disponible: https://caracol.com.co/2026/06/16/fenomeno-del-nino-los-municipios-en-cundinamarca-con-mayor-riesgo-de-desabastecimiento-de-agua/
 
-[6] Caracol Radio, "Fenómeno del Niño: los municipios en Cundinamarca con mayor riesgo de desabastecimiento de agua," jun. 16, 2026.
-
-[7] Infobae, "Fenómeno de El Niño en Colombia: estos son los 16 escenarios de riesgo que podría vivir Bogotá," jul. 08, 2026.
-
-[8] Gobernación de Cundinamarca, "Plan de Contingencia para el Fenómeno de El Niño," UAEGRD, Bogotá, 2026.
-
-[9] Enunciado Challenge #1, IoT 262, Universidad de La Sabana, 2026-2.
+[6] Enunciado Challenge #1, IoT 262, Universidad de La Sabana, 2026-2.
