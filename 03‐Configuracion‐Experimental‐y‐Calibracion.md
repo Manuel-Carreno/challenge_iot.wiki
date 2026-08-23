@@ -78,4 +78,4 @@ A diferencia de la versión inicial evaluada para Wokwi, la implementación fina
 
 Por cuestiones ambientales del espacio de prueba (encerrado y medianamente oscuro) no se logró alcanzar los valores necesarios para mostrar el estado NORMAL en esta ronda; con condiciones de mayor luz y humedad ambiente ese estado sí se alcanza según la lógica del sistema.
 
-![Captura de pantalla 2026-08-22 171654](https://private-user-images.githubusercontent.com/222523499/639937974-d48c3ce3-6cc6-47ea-9f56-0cf59199e363.png)
+<img width="352" height="483" alt="Captura de pantalla 2026-08-22 171654" src="https://github.com/user-attachments/assets/d48c3ce3-6cc6-47ea-9f56-0cf59199e363" />
