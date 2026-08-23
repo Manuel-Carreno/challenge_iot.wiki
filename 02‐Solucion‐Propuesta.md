@@ -2,7 +2,7 @@
 
 ## 2.0 Nota sobre el hardware simulado: BME280 → DHT22 + BMP180
 
-El diseño original contemplaba un **BME280** (temperatura + humedad + presión en un solo sensor I2C). Sin embargo, **el BME280 no está disponible como componente en la librería de Wokwi**, por lo que en la simulación se sustituyó por la combinación de dos sensores equivalentes:
+El diseño original contemplaba un **BME280** (temperatura + humedad + presión en un solo sensor). Sin embargo, **el BME280 no está disponible como componente en la librería de Wokwi**, por lo que en la simulación se sustituyó por la combinación de dos sensores equivalentes:
 
 - **DHT22** (pin GPIO 15): temperatura + humedad relativa (reemplaza la función principal del BME280 para efectos del cálculo de riesgo).
 - **BMP180** (I2C): temperatura + presión atmosférica. En el código, `bmp.readTemperature()` se calcula pero **no se usa** en la lógica de riesgo (queda como dato calculado sin propósito activo); la presión sí se reporta por Serial y OLED como dato informativo, igual que en el diseño original.
@@ -13,13 +13,13 @@ El diseño original contemplaba un **BME280** (temperatura + humedad + presión 
 
 | Tipo | Restricción |
 |---|---|
-| Técnica | No se permite el uso de redes de comunicación (WiFi, LoRa, GSM, Bluetooth); la alerta debe ser física e in situ. No se permite Raspberry Pi como controlador. |
-| Económica | Componentes de bajo costo, disponibles en Wokwi y en el mercado local (ESP32 + sensores genéricos). |
+| Técnica | Como se menciona en el documento de requerimientos no se puede usar dispositivos como la Raspberry Pi, por eso decidimos usar la ESP32. |
+| Económica | Como se debian usar componentes de bajo costo, para la parte de medición solar usualmente esta se mide con un piranometro, el cual tiene un precio que se salia del presupuesto del proyecto y por eso decidimos usar un ldr. |
 | Espacio | El sistema debe caber junto a un tanque o reservorio pequeño; la maqueta usa un recipiente reducido (`ALTURA_TANQUE_CM`), no el tanque real. |
 | Escalabilidad | La lógica de fusión y los umbrales son constantes parametrizables, adaptables a tanques de distinto tamaño sin cambiar la lógica del código. |
-| Disponibilidad de componentes | El BME280 no está disponible en Wokwi; se sustituyó por DHT22 + BMP180 (ver 2.0), sin alterar la lógica de riesgo. |
-| Temporal | Entrega de no tangibles: 22 de agosto de 2026. Sustentación: 24 o 27 de agosto de 2026. |
-| Regulatoria/seguridad | Electrónica alejada del agua; mock-up seco durante el desarrollo, contenedor pequeño solo para la demo final. |
+| Disponibilidad de componentes | Unicamente para la simulación el BME280 no está disponible en Wokwi, entonces se sustituyó por DHT22 + BMP180 (ver 2.0), sin alterar la lógica de riesgo. |
+| Temporal | En terminos de tiempo de respuesta, nuestro proyecto no esta sujeto a problemas de tiempo real critico, dado que las variables que se miden cambian en escalas de horas o días, no de milisegundos. Por eso, se actualiza cada dos segundos tanto en el serial monitor como en la pantalla oled. |
+| Regulatoria/seguridad | En terminos de seguridad, todo el montaje se mantuvo alejado del agua (excepto para una prueba que realizamos con el recipiente donde el HC-SR04 midio el nivel del agua, pero todo estuvo controlado), durante la presentacion final se hara uso de un contenedor pequeño solo para la demo final. |
 
 ## 2.2 Arquitectura propuesta
 
@@ -85,7 +85,7 @@ El código implementado (ver [Anexos](06‐Anexos)) evalúa **4 variables** en l
 
 **Nota de diseño:** esta implementación **no calcula un índice de evaporación combinando temperatura y radiación en un solo número**; en su lugar, temperatura y luz se evalúan como riesgos binarios independientes (`riesgoTemp`, `riesgoLuz`) y se suman ponderados directamente.
 
-### 2.3.2 Reglas de clasificación por variable (tal como están en el código)
+### 2.3.2 Reglas de clasificación por variable 
 
 ```
 riesgoNivel:
@@ -176,15 +176,14 @@ Pines usados en el código real del equipo:
 
 | Componente | Pin ESP32 | Notas |
 |---|---|---|
-| DHT22 DATA | GPIO 15 | |
-| BMP180 SDA / SCL | GPIO 21 / GPIO 22 | I2C, `Wire.begin(SDA_PIN, SCL_PIN)` |
-| SSD1306 OLED | mismo bus I2C | dirección 0x3C |
+| BME280 SDA / SCL | GPIO 21 / GPIO 22 | I2C, `Wire.begin(SDA_PIN, SCL_PIN)` |
+| SSD1306 OLED | GPIO 21 / GPIO 22 |  |
 | HC-SR04 TRIG | GPIO 5 | |
 | HC-SR04 ECHO | GPIO 18 | |
 | LED rojo | GPIO 25 | |
 | LED amarillo | GPIO 26 | |
 | LED verde | GPIO 27 | |
-| LDR (módulo digital) | GPIO 34 | `digitalRead`, `pinMode(LDR_PIN, INPUT)`. El umbral de sensibilidad a la luz se calibra en el trimmer físico del módulo, no en el código. |
+| LDR | GPIO 34 | `digitalRead`, `pinMode(LDR_PIN, INPUT)`. El umbral de sensibilidad a la luz se calibra en el trimmer físico del módulo, no en el código. |
 | Buzzer activo | GPIO 14 | `tone()`/`noTone()` |
 
 Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (enlace en [Anexos](06‐Anexos)).
@@ -197,7 +196,7 @@ Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (
 - Sustitución trazable y documentada de componentes por disponibilidad del entorno de simulación (BME280 → DHT22 + BMP180), sin alterar la lógica de decisión.
 - Uso de un módulo LDR digital con calibración por hardware (trimmer), delegando la sensibilidad a la luz al propio módulo en vez de manejar un umbral analógico por software.
 
-## 2.7 Modelo de negocio (breve)
+## 2.7 Modelo de negocio 
 - **Propuesta de valor:** monitoreo de riesgo hídrico de bajo costo, sin dependencia de conectividad, desplegable por juntas de acción comunal o pequeños productores agrícolas de la Sabana Centro.
 - **Segmento de clientes:** juntas de acueducto veredal, pequeños distritos de riego, fincas.
 - **Canales:** venta directa/kits DIY, alianzas con la CAR o alcaldías municipales para despliegue comunitario.
