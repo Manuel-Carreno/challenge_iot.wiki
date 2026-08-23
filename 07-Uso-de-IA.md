@@ -1,6 +1,5 @@
 # 7. Uso de herramientas de Inteligencia Artificial
 
-*(Sección obligatoria según el enunciado del reto.)*
 
 ## 7.1 IA consultada
 Claude (Anthropic), modelo Sonnet, a través de la interfaz de chat de claude.ai.
