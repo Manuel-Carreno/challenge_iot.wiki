@@ -31,16 +31,13 @@ El diseño original contemplaba un **BME280** (temperatura + humedad + presión 
 │ (nivel agua)│  │
 └─────────────┘  │      ┌───────────────┐      ┌───────────────┐
 ┌─────────────┐  ├─────▶│               │─────▶│  OLED SSD1306 │
-│  DHT22      │──┤      │     ESP32     │      │ (visualización)│
-│(temp/hum)   │  │      │  (procesa y   │      └───────────────┘
-└─────────────┘  │      │  fusiona las  │      ┌───────────────┐
-┌─────────────┐  │      │   señales)    │─────▶│ LED rojo/     │
-│  BMP180     │──┤      │               │      │ amarillo/verde│
-│ (presión)   │  │      │               │      └───────────────┘
-└─────────────┘  │      │               │
-┌─────────────┐  │      │               │
-│  LDR digital│──┘      │               │
-│ (HIGH/LOW)  │         └───────┬───────┘
+│  BME280     │──┤      │     ESP32     │      │ (visualización)│
+│(temp/hum/   │  │      │  (procesa y   │      └───────────────┘
+│  presión)   │  │      │  fusiona las  │      ┌───────────────┐
+└─────────────┘  │      │   señales)    │─────▶│ LED rojo/     │
+┌─────────────┐  │      │               │      │ amarillo/verde│
+│  LDR        │──┘      │               │      └───────────────┘
+│ (analógico) │         └───────┬───────┘
 └─────────────┘                 │
                                  ▼
                           ┌───────────────┐
@@ -79,8 +76,8 @@ El código implementado (ver [Anexos](06‐Anexos)) evalúa **4 variables** en l
 | Variable | Sensor (simulación Wokwi) | Peso | Sub-puntaje posible | Justificación del peso |
 |---|---|---|---|---|
 | Nivel de agua | HC-SR04 | **0.45** | 0, 1, 2 | Es la variable con mayor peso porque representa la disponibilidad física directa del recurso — es el dato "más real" del sistema. |
-| Humedad relativa | DHT22 | **0.25** | 0, 1, 2 | Segunda en peso: una humedad muy por debajo de lo normal en la sabana es un indicador fuerte de sequía atmosférica sostenida. |
-| Temperatura | DHT22 | **0.15** | 0, 1 | Peso menor porque es una señal binaria (hay o no hay anomalía de calor), no gradual. |
+| Humedad relativa | BME180| **0.25** | 0, 1, 2 | Segunda en peso: una humedad muy por debajo de lo normal en la sabana es un indicador fuerte de sequía atmosférica sostenida. |
+| Temperatura | BME180| **0.15** | 0, 1 | Peso menor porque es una señal binaria (hay o no hay anomalía de calor), no gradual. |
 | Luz (digital) | LDR + módulo comparador | **0.15** | 0, 1 | Mismo peso que temperatura: ambas son señales de "energía disponible para evaporar", complementarias entre sí. |
 
 **Nota de diseño:** esta implementación **no calcula un índice de evaporación combinando temperatura y radiación en un solo número**; en su lugar, temperatura y luz se evalúan como riesgos binarios independientes (`riesgoTemp`, `riesgoLuz`) y se suman ponderados directamente.
