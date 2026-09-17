@@ -219,3 +219,34 @@ seguían instaladas y el archivo `.pkt` guardado conservaba toda la topología y
 sesiones de aplicación no se serializan igual que la configuración de red), por lo que se 
 documenta como parte del procedimiento de demostración: antes de grabar el video o hacer una 
 demo en vivo, es necesario reconectar el Broker, el Publicador y el Suscriptor.
+
+---
+
+## Referencias de apoyo
+
+[1] Cisco, "What Is MQTT?" Cisco, [En línea]. Disponible: 
+https://www.cisco.com/site/us/en/learn/topics/networking/what-is-message-queuing-telemetry-transport-mqtt.html
+
+[2] HiveMQ, "MQTT Client, MQTT Broker, and MQTT Server Connection Establishment Explained — 
+MQTT Essentials: Part 3," HiveMQ, [En línea]. Disponible: 
+https://www.hivemq.com/blog/mqtt-essentials-part-3-client-broker-connection-establishment/
+
+[3] Packet Tracer Network, "MQTT protocol support in Cisco Packet Tracer," [En línea]. 
+Disponible: https://www.packettracernetwork.com/internet-of-things/mqtt-protocol.html
+
+[4] A. S., "How to set up an MQTT Broker and Clients in Cisco Packet Tracer," Medium, ene. 
+2021. [En línea]. Disponible: 
+https://anna-s.medium.com/how-to-set-up-an-mqtt-broker-and-clients-in-cisco-packet-tracer-4f63c9e3661b
+
+---
+
+## Notas sobre el uso de herramientas de IA
+
+El diseño conceptual de la red (tipo de red, arquitectura del ecosistema, decisiones sobre 
+MQTT y troubleshooting) fue guiado y decidido por el equipo, con apoyo de Claude (Anthropic) 
+para resolver dudas técnicas de configuración en Cisco Packet Tracer durante el proceso 
+iterativo de prueba y error. La imagen del diagrama del ecosistema se generó con ayuda de 
+ChatGPT (OpenAI), a partir de una especificación detallada del contenido exacto escrita por 
+el equipo. Todas las capturas de pantalla y evidencia de validación (ping, logs de MQTT, 
+tablas del broker) corresponden a pruebas reales ejecutadas por el equipo en su propia 
+simulación de Packet Tracer.
