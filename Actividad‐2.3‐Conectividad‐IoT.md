@@ -73,3 +73,66 @@ quién consume sus datos.
 fueron definidos por el equipo a partir del diseño validado en Packet Tracer. La generación 
 visual/estética de la imagen se apoyó en herramientas de IA (ChatGPT), a partir de una 
 especificación detallada escrita por el equipo con el contenido exacto a representar.*
+
+---
+
+## Proceso de validación en Cisco Packet Tracer
+
+### Topología implementada
+
+Se armó la topología completa en modo Logical: 3 nodos MCU conectados por Wi-Fi a un Access 
+Point (SSID `SabanaCentro`), el cual se conecta junto con el Gateway (SBC0), el Server y el 
+PC a un switch local, que a su vez sale hacia una nube (representando Internet).
+
+**Direccionamiento IP** (todos en la subred `192.168.1.0/24`):
+
+| Dispositivo | IP |
+|---|---|
+| MCU0 (Nodo 1 — Tanque Chía) | 192.168.1.10 |
+| MCU1 (Nodo 2 — Tanque Cajicá) | 192.168.1.11 |
+| MCU2 (Nodo 3 — Reservorio Zipaquirá) | 192.168.1.12 |
+| SBC0 (Gateway / Broker MQTT) | 192.168.1.20 |
+| Server0 (Cliente MQTT — Publicador) | 192.168.1.30 |
+| PC0 (Cliente MQTT — Suscriptor) | 192.168.1.31 |
+
+### Validación de conectividad de red
+
+Se verificó la conectividad extremo a extremo con `ping` desde distintos dispositivos hacia 
+los 3 nodos, obteniendo 0% de pérdida de paquetes en todos los casos (4/4 paquetes recibidos, 
+tiempos de respuesta entre 8 ms y 43 ms).
+
+### Validación de MQTT (Broker, Publicador y Suscriptor reales)
+
+A diferencia de una simulación conceptual, se implementó y validó MQTT de forma funcional 
+dentro de Packet Tracer, usando las aplicaciones oficiales de Cisco Networking Academy:
+
+- **MQTT Broker v1.3**, instalado en `SBC0` (vía Desktop → User Apps Manager), con 
+  autenticación de usuario (`equipo5`).
+- **MQTT Client v1.3**, instalado en `Server0` (rol publicador) y en `PC0` (rol suscriptor).
+
+**Secuencia de validación:**
+
+1. `Server0` se conectó al broker (`192.168.1.20`) — confirmado en el Event Log con el 
+   protocolo MQTT 3.1.1 y respuesta `CONNACK` con `returnCode: 0` (conexión aceptada).
+2. `PC0` se conectó al broker y se suscribió al tópico `sabanacentro/tanque_chia/nivel` — 
+   confirmado con `SUBACK`, `returnCode: 0`.
+3. `Server0` publicó un mensaje de prueba al tópico `sabanacentro/tanque_chia/nivel` con 
+   payload `76.68` (simulando una lectura de nivel de agua).
+4. El mensaje fue recibido correctamente por `PC0` en su bandeja de "Messages", confirmando 
+   el ciclo completo **publish → broker → subscribe**.
+5. Se repitió la publicación con distintos tópicos (`sabanacentro/tanque_cajica/nivel`, 
+   `sabanacentro/reservorio_zpq/temperatura`, `sabanacentro/tanque_chia/riesgo`) para 
+   demostrar que el broker enruta correctamente por tópico, y que el suscriptor solo recibe 
+   los mensajes del tópico al que está suscrito (filtrado correcto).
+
+**Evidencia — tabla del Broker (SBC0):**
+
+| Sección | Contenido observado |
+|---|---|
+| Clients | `Server0`, `PC0` (ambos conectados) |
+| Subscriptions | `sabanacentro/tanque_chia/nivel` → `PC0` |
+| Event Log | Secuencia completa CONNECT/CONNACK/SUBSCRIBE/SUBACK/PUBLISH |
+
+*(Insertar aquí capturas de pantalla: topología completa, resultado del ping, panel del MQTT 
+Broker con las tablas de Clients/Subscriptions/Event Log, y panel del MQTT Client de PC0 
+mostrando el mensaje recibido.)*
