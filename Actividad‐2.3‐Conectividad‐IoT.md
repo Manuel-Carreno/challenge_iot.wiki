@@ -16,3 +16,55 @@ críticos de la región Sabana Centro.
 2. [Proceso de validación en Cisco Packet Tracer](#proceso-de-validación-en-cisco-packet-tracer)
 3. [Retos enfrentados y cómo se resolvieron](#retos-enfrentados-y-cómo-se-resolvieron)
 4. [Referencias de apoyo](#referencias-de-apoyo)
+
+---
+
+## Descripción del diseño
+
+### Contexto y relación con el reto
+
+El sistema del Challenge (monitoreo de nivel de agua, temperatura, humedad y radiación solar 
+en puntos críticos de Sabana Centro) se extiende aquí a una **red de sensores inalámbricos 
+(WSN)**: imaginamos el nodo del Challenge replicado en varios puntos de monitoreo, todos 
+reportando a una plataforma IoT centralizada en la nube.
+
+### Tipo de red
+
+Se definió una arquitectura híbrida en dos tramos:
+
+- **Nodo → Gateway**: **WLAN (Wi-Fi)**, ya que el ESP32 del Challenge ya trae Wi-Fi integrado 
+  y los nodos están dentro de la cobertura de la red local ofrecida por la autoridad de la 
+  zona. No se justificaba una LPWAN (LoRa) dado el alcance reducido que exige el escenario.
+- **Gateway → Plataforma IoT (nube)**: a través de un **SBC (Single Board Computer, tipo 
+  Raspberry Pi)** que agrupa los nodos y reenvía sus datos a Internet.
+
+### Ecosistema completo
+
+| Componente | Rol | Implementación |
+|---|---|---|
+| 3 nodos MCU (ESP32) | Miden nivel, temperatura, humedad, radiación solar | WLAN, SSID `SabanaCentro` |
+| Access Point | Concentra la WLAN de los 3 nodos | Cableado al switch local |
+| SBC0 (Gateway) | Agrega los datos y aloja el **Broker MQTT** | App "MQTT Broker" (Cisco Networking Academy, v1.3), protocolo MQTT 3.1.1, IP `192.168.1.20` |
+| Switch local | Concentra AP, Gateway, Servidor y PC | — |
+| Nube / Internet | Representa la salida a la plataforma IoT | Cloud-PT |
+| Server0 | Cliente MQTT — **Publicador** (agrega los datos de los 3 nodos y publica por tópico) | App "MQTT Client" v1.3 |
+| PC0 | Cliente MQTT — **Suscriptor / Dashboard** (Alcaldía y comunidad) | App "MQTT Client" v1.3 |
+
+### Protocolo MQTT
+
+Se incorporó MQTT como protocolo de mensajería principal porque es liviano (poco payload, 
+relevante si algún nodo depende de batería), maneja bien conexiones intermitentes, y el 
+patrón publicador/suscriptor desacopla los nodos del dashboard: los nodos no necesitan saber 
+quién consume sus datos.
+
+- **Publicador**: `Server0`, agregando y publicando las variables de los 3 nodos.
+- **Broker**: `SBC0`, con autenticación por usuario y contraseña.
+- **Suscriptor**: `PC0`, representando el dashboard de la Alcaldía/comunidad.
+- **Tópicos definidos por punto de monitoreo y variable**, por ejemplo:
+  - `sabanacentro/tanque_chia/nivel`
+  - `sabanacentro/tanque_cajica/nivel`
+  - `sabanacentro/reservorio_zpq/temperatura`
+
+### Diagrama del ecosistema
+
+![Diagrama del ecosistema IoT](URL_DE_LA_IMAGEN_AQUI)
