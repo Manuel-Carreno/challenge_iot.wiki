@@ -148,3 +148,74 @@ dentro de Packet Tracer, usando las aplicaciones oficiales de Cisco Networking A
 **MQTT Client de PC0 — mensaje recibido correctamente (publish → broker → subscribe funcionando):**
 
 <img width="600" alt="PC0 recibiendo el mensaje publicado vía MQTT" src="https://github.com/user-attachments/assets/d390266e-882f-48be-bd3a-0545129e44cd" />
+
+---
+
+## Retos enfrentados y cómo se resolvieron
+
+Durante el diseño y la validación se presentaron varios retos técnicos reales, que se 
+documentan aquí de forma transparente, como parte del proceso de aprendizaje.
+
+### 1. Puertos insuficientes en dispositivos de red
+
+**Problema:** al intentar conectar `SBC0` tanto al Access Point como a la nube, y luego 
+`Cloud0` a múltiples dispositivos, aparecía el error *"The cable cannot be connected to that 
+port"* — los módulos de red instalados (PT-IOT-NM-1CE) solo traían un puerto Ethernet, y la 
+nube (Cloud-PT) por defecto solo trae un puerto Ethernet disponible.
+
+**Solución:** se rediseñó la topología intercalando un **switch local (2960-24TT)** entre el 
+Access Point, el Gateway (SBC0), el Server y el PC, de forma que todos comparten una sola 
+salida hacia la nube a través del switch — una solución más realista y escalable que forzar 
+múltiples puertos directos en cada dispositivo.
+
+### 2. Conexión de sensores individuales a los pines del MCU
+
+**Problema:** se intentó conectar los sensores (Water Sensor, Temperature Sensor, Humidity 
+Sensor, Photo Sensor) a los pines analógicos (A0-A3) de los 3 MCU mediante "Custom Cable", 
+pero Packet Tracer arrojó consistentemente el error *"The cable cannot be connected to that 
+port"*, probado con distintos órdenes de clic, con los dispositivos encendidos y apagados, y 
+con MCU nuevos sin historial de conexiones previas.
+
+**Resolución:** no se logró resolver dentro del simulador — se documenta como una limitación 
+encontrada. Dado que el enfoque de esta actividad es la **conectividad de red** (WLAN, 
+gateway, MQTT, plataforma), y no la electrónica interna del nodo (ya validada físicamente en 
+el prototipo real del reto principal, con HC-SR04, BME280 y LDR conectados a un ESP32 real), 
+se optó por representar los sensores visualmente en el diagrama sin cablearlos individualmente 
+dentro del simulador.
+
+### 3. Autenticación MQTT sin retroalimentación visual inmediata
+
+**Problema:** al configurar el "IoT Server" nativo del MCU con las credenciales del servidor, 
+el botón cambiaba de "Connect" a "Refresh" sin mostrar ningún mensaje explícito de éxito, 
+generando incertidumbre sobre si la conexión realmente se había establecido.
+
+**Resolución:** se verificó cruzando dos fuentes independientes: (1) la tabla de usuarios 
+registrados en `Server0 → Services → IoT`, y (2) el panel web del servidor 
+(`http://192.168.1.30/home.html`, sección "Devices"), donde, tras iniciar sesión con la cuenta 
+registrada, los 3 nodos aparecieron listados con un indicador verde de conexión activa.
+
+### 4. Implementación de MQTT real (no solo conceptual)
+
+**Problema:** inicialmente se asumió que el "servicio IoT" configurado en los MCU (con 
+usuario/contraseña vía "Remote Server") era la única forma de simular MQTT en Packet Tracer — 
+un mecanismo de registro/autenticación propietario, sin tópicos inspeccionables ni mensajes 
+publish/subscribe reales.
+
+**Resolución:** se investigó y confirmó que Packet Tracer sí soporta MQTT de forma nativa 
+desde la versión 7.1, a través de aplicaciones oficiales instalables vía el "User Apps 
+Manager" en dispositivos con escritorio (SBC, Server, PC): **MQTT Broker** y **MQTT Client** 
+(Cisco Networking Academy, v1.3). Se instaló el Broker en el Gateway (`SBC0`) y el Client en 
+`Server0` (publicador) y `PC0` (suscriptor), logrando una implementación MQTT 3.1.1 real y 
+validada, con tópicos definidos, mensajes publicados y recibidos correctamente — muy superior 
+a la primera aproximación conceptual.
+
+### 5. Persistencia de sesiones tras reinicios de la simulación
+
+**Problema:** al reiniciarse Packet Tracer (por ejemplo, tras suspender el computador), las 
+sesiones activas de conexión MQTT (Connect/Subscribe) se perdían, aunque las aplicaciones 
+seguían instaladas y el archivo `.pkt` guardado conservaba toda la topología y configuración.
+
+**Resolución:** se identificó que esto es un comportamiento esperado del simulador (las 
+sesiones de aplicación no se serializan igual que la configuración de red), por lo que se 
+documenta como parte del procedimiento de demostración: antes de grabar el video o hacer una 
+demo en vivo, es necesario reconectar el Broker, el Publicador y el Suscriptor.
