@@ -133,6 +133,18 @@ dentro de Packet Tracer, usando las aplicaciones oficiales de Cisco Networking A
 | Subscriptions | `sabanacentro/tanque_chia/nivel` → `PC0` |
 | Event Log | Secuencia completa CONNECT/CONNACK/SUBSCRIBE/SUBACK/PUBLISH |
 
-*(Insertar aquí capturas de pantalla: topología completa, resultado del ping, panel del MQTT 
-Broker con las tablas de Clients/Subscriptions/Event Log, y panel del MQTT Client de PC0 
-mostrando el mensaje recibido.)*
+**Topología completa validada:**
+
+<img width="1222" height="687" alt="Topología completa validada en Packet Tracer" src="https://github.com/user-attachments/assets/834a2fe4-a713-4bbe-9eb8-08cebcecd0d9" />
+
+**Conectividad de red — ping exitoso a los 3 nodos (0% de pérdida):**
+
+<img width="421" height="649" alt="Ping exitoso a los 3 nodos" src="https://github.com/user-attachments/assets/7840817b-78dc-4429-9de0-1c7ceeed61e0" />
+
+**Panel del MQTT Broker (SBC0) — clientes conectados, suscripciones y log completo del protocolo:**
+
+<img width="1852" height="950" alt="Panel del MQTT Broker con Clients, Subscriptions y Event Log" src="https://github.com/user-attachments/assets/25ae360e-cd6b-467d-9b59-45739f70b1eb" />
+
+**MQTT Client de PC0 — mensaje recibido correctamente (publish → broker → subscribe funcionando):**
+
+<img width="1102" height="946" alt="PC0 recibiendo el mensaje publicado vía MQTT" src="https://github.com/user-attachments/assets/d390266e-882f-48be-bd3a-0545129e44cd" />
