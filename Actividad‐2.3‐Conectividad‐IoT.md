@@ -68,3 +68,8 @@ quién consume sus datos.
 ### Diagrama del ecosistema
 
 ![Diagrama del ecosistema IoT](https://github.com/user-attachments/assets/f6054996-a51a-48dd-a5bf-c3f1e6f0899f)
+
+*Nota: el contenido y la estructura del diagrama (componentes, roles, tópicos, flujo de datos) 
+fueron definidos por el equipo a partir del diseño validado en Packet Tracer. La generación 
+visual/estética de la imagen se apoyó en herramientas de IA (ChatGPT), a partir de una 
+especificación detallada escrita por el equipo con el contenido exacto a representar.*
