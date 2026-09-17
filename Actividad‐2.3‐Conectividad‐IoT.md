@@ -67,4 +67,4 @@ quién consume sus datos.
 
 ### Diagrama del ecosistema
 
-![Diagrama del ecosistema IoT](URL_DE_LA_IMAGEN_AQUI)
+![Diagrama del ecosistema IoT](https://github.com/user-attachments/assets/f6054996-a51a-48dd-a5bf-c3f1e6f0899f)
