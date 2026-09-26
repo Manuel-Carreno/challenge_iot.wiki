@@ -243,10 +243,10 @@ https://anna-s.medium.com/how-to-set-up-an-mqtt-broker-and-clients-in-cisco-pack
 ## Notas sobre el uso de herramientas de IA
 
 El diseño conceptual de la red (tipo de red, arquitectura del ecosistema, decisiones sobre 
-MQTT y troubleshooting) fue guiado y decidido por el equipo, con apoyo de Claude (Anthropic) 
+MQTT y troubleshooting) fue guiado y decidido por el equipo, con apoyo de IA 
 para resolver dudas técnicas de configuración en Cisco Packet Tracer durante el proceso 
 iterativo de prueba y error. La imagen del diagrama del ecosistema se generó con ayuda de 
-ChatGPT (OpenAI), a partir de una especificación detallada del contenido exacto escrita por 
+IA, a partir de una especificación detallada del contenido exacto escrita por 
 el equipo. Todas las capturas de pantalla y evidencia de validación (ping, logs de MQTT, 
 tablas del broker) corresponden a pruebas reales ejecutadas por el equipo en su propia 
 simulación de Packet Tracer.
