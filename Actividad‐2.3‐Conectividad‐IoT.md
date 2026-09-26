@@ -1,7 +1,7 @@
 # Actividad de Refuerzo 2.3 — Conectividad en IoT
 
 **Equipo 5** · IoT · 2026-2 · Universidad de La Sabana
-**Docente:** Andrés Felipe Beltrán Pulido — @afbeltranp
+**Docente:** Andrés Felipe Beltrán Pulido 
 
 Esta página documenta el diseño y la validación del componente de conectividad para el 
 sistema de monitoreo de riesgo hídrico. A diferencia del prototipo principal del reto, aquí 
