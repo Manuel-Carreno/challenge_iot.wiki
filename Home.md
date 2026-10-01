@@ -4,7 +4,7 @@
 
 **Docente:** Andres Felipe Beltran Pulido @afbeltranp
 
-Bienvenidos a la wiki del proyecto. Aquí documentamos el diseño, desarrollo, implementación y validación de un prototipo IoT de bajo costo que monitorea el nivel de agua, la temperatura, la humedad relativa, la evapotranspiración potencial y la presencia de luz de un punto de almacenamiento hídrico, emite una alerta física (in situ), y expone un tablero de control web local — accesible solo dentro de la WLAN del sitio — para las autoridades, cuando el riesgo de desabastecimiento es alto.
+Bienvenidos a la wiki del proyecto. Aquí documentamos el diseño, desarrollo, implementación y validación de un prototipo IoT de bajo costo que monitorea el nivel de agua, la temperatura, la humedad relativa, la evapotranspiración potencial y la presencia de luz de un punto de almacenamiento hídrico, emite una alerta física, y expone un tablero de control web local accesible solo dentro de la WLAN del sitio para las autoridades, cuando el riesgo de desabastecimiento es alto.
 
 ## Índice de páginas
 
