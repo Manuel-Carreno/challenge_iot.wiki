@@ -13,9 +13,9 @@ Bienvenidos a la wiki del proyecto. Aquí documentamos el diseño, desarrollo, i
 3. [Configuración experimental, banco de pruebas, resultados y análisis](03‐Configuracion‐Experimental‐y‐Calibracion)
 4. [Autoevaluación del protocolo de pruebas](04‐Autoevaluacion)
 5. [Conclusiones, retos, trabajo futuro y referencias](05‐Conclusiones‐y‐Referencias)
-6. [Mejoras respecto al Challenge #1](Mejoras-respecto-al-Challenge-1)
-7. [Anexos: código fuente documentado](06-Anexos)
-8. [Uso de herramientas de IA](07-Uso-de-IA)
+6. [Anexos: código fuente documentado](06-Anexos)
+7. [Uso de herramientas de IA](07-Uso-de-IA)
+8. [Mejoras respecto al Challenge #1](08-Mejoras-respecto-al-Challenge-1)
 
 ## Equipo
 
