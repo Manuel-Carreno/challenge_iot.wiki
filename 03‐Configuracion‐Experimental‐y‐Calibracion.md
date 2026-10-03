@@ -138,9 +138,19 @@ A partir de la retroalimentación del docente y de los requisitos explícitos de
 
 Consumo total estimado: ~213 mA (NORMAL), ~238 mA (CRITICO) — incremento de ~12% en episodios de alerta. A 5V: ~1.07W (NORMAL), ~1.19W (CRITICO). Con batería de referencia de 10,000 mAh, autonomía estimada ≈ 47 horas en operación normal.
 
+
+### 3.9 Evidencias
+
+Las siguientes imagenes muestran el proceso para llevar a cabo alguna de las pruebas presentadas anteriormente a una escala menor a comparación del video final y entregable pero sin comprometer la validez de los datos y comprometer el funcionamiento del prototipo, ademas de las imagenes adjuntadas mas adelante el video final sigue una metodologia parecida para mostrar los resultados de este segundo corte esto para demostrar de que las pruebas se hicieron de manera honesta y transparente asi mismo con la recoleccion de datos que es verdadera gracias al buen desarrollo de las pruebas
+
+**USO DE UN SECADOR PARA GENERAR CALOR**
+<img width="1200" height="1600" alt="WhatsApp Image 2026-10-02 at 22 56 11" src="https://github.com/user-attachments/assets/694f7c2a-af44-44c7-b6b5-71629c92ca09" />
+
+
+
 ---
 
-## 3.9 Resultados iniciales (Challenge #1, simulación Wokwi)
+## 4 Resultados iniciales (Challenge #1, simulación Wokwi)
 
 Se conserva como evidencia histórica de la evolución del proyecto:
 
