@@ -156,6 +156,8 @@ Las siguientes imagenes muestran el proceso para llevar a cabo alguna de las pru
 <img width="800" height="1200" alt="WhatsApp Image 2026-10-02 at 22 56 12 (1)" src="https://github.com/user-attachments/assets/00d2f699-2a74-4a3f-9b51-c2c33da88b73" />
 
 
+**Aclaración** En el banco de pruebas se utilizo un diferente "tanque" de agua que en el mostrado en el demo de funcionamiento del prototipo del video final, esto no quiere decir que tanto las pruebas o el demo no son acordes con las mediciones ni con los datos recolectados ya que la lógica del prototipo usa la distancia para sacar el nivel del agua dependiendo del tanque gracias a porcentajes, solo se hizo un cambio correspondiente en una variable del código que trata sobre la distancia que hay desde el sensor hasta el final del tanque, solo con ese cambio la lógica del prototipo se desenvuelve exactamente igual para ambos casos.
+
 
 ---
 
