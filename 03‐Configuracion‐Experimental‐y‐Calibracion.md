@@ -147,9 +147,14 @@ Las siguientes imagenes muestran el proceso para llevar a cabo alguna de las pru
 
 <img width="1400" height="600" alt="WhatsApp Image 2026-10-02 at 22 56 11" src="https://github.com/user-attachments/assets/694f7c2a-af44-44c7-b6b5-71629c92ca09" />
 
-**USO DEL CONGELADOR PARA GENERAR FRIO
+**USO DEL CONGELADOR PARA GENERAR FRIO**
 
 <img width="1400" height="600" alt="WhatsApp Image 2026-10-02 at 22 56 12" src="https://github.com/user-attachments/assets/8a9bccf3-fb4b-4806-9b05-27133b331b90" />
+
+**PRUEBA DE NIVEL DEL AGUA A BAJA ESCALA**
+
+<img width="1200" height="1600" alt="WhatsApp Image 2026-10-02 at 22 56 12 (1)" src="https://github.com/user-attachments/assets/00d2f699-2a74-4a3f-9b51-c2c33da88b73" />
+
 
 
 ---
