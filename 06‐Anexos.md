@@ -991,4 +991,4 @@ void loop() {
 
 ## 6.4 Video demostrativo
 [Video 1](https://drive.google.com/file/d/1P2EVXW7vv0kwAGzXGNZH_OP_AUegjNyq/view?usp=sharing&t=2.583)
-[Video 2](url)
+[Video 2](https://drive.google.com/file/d/1lkiqnkszwCIkU-OEZxHKXko38EKrM1s0/view?usp=sharing)
