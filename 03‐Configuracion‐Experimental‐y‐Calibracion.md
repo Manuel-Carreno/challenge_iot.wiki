@@ -144,8 +144,12 @@ Consumo total estimado: ~213 mA (NORMAL), ~238 mA (CRITICO) — incremento de ~1
 Las siguientes imagenes muestran el proceso para llevar a cabo alguna de las pruebas presentadas anteriormente a una escala menor a comparación del video final y entregable pero sin comprometer la validez de los datos y comprometer el funcionamiento del prototipo, ademas de las imagenes adjuntadas mas adelante el video final sigue una metodologia parecida para mostrar los resultados de este segundo corte esto para demostrar de que las pruebas se hicieron de manera honesta y transparente asi mismo con la recoleccion de datos que es verdadera gracias al buen desarrollo de las pruebas
 
 **USO DE UN SECADOR PARA GENERAR CALOR**
+
 <img width="1400" height="600" alt="WhatsApp Image 2026-10-02 at 22 56 11" src="https://github.com/user-attachments/assets/694f7c2a-af44-44c7-b6b5-71629c92ca09" />
 
+**USO DEL CONGELADOR PARA GENERAR FRIO
+
+<img width="1400" height="600" alt="WhatsApp Image 2026-10-02 at 22 56 12" src="https://github.com/user-attachments/assets/8a9bccf3-fb4b-4806-9b05-27133b331b90" />
 
 
 ---
