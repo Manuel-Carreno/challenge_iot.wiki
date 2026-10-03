@@ -12,9 +12,9 @@ Claude (Anthropic), a través de la interfaz de chat de claude.ai. En Challenge 
 3. [Código](https://claude.ai/share/29f353da-fa28-409a-b64d-0004c60d49c0)
 
 **Challenge #2:**
-4. [Modelo ET0](https://claude.ai/share/78106754-55d1-4ec0-9706-260fb23663d1)
-5. [Guia durante el corte](https://claude.ai/share/defafba0-de65-4c45-bc75-11868824ebdb)
-6. [Guión](https://claude.ai/share/6ff5c3dd-3508-457d-bea3-104edf995089)
+* [Modelo ET0](https://claude.ai/share/78106754-55d1-4ec0-9706-260fb23663d1)
+* [Guia durante el corte](https://claude.ai/share/defafba0-de65-4c45-bc75-11868824ebdb)
+* [Guión](https://claude.ai/share/6ff5c3dd-3508-457d-bea3-104edf995089)
 
 ## 7.3 ¿Para qué se usó la IA en este proyecto?
 
