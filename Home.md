@@ -37,6 +37,6 @@ ESP32 (nodo01) ──MQTT──▶ Mosquitto + Gateway (Raspberry Pi 5) ──MQ
 
 | Integrante | Rol | Contribuciones en Challenge #1 y #2 | Contribuciones en Challenge #3 |
 |---|---|---|---|
-| Manuel Carreño | Líder | Simulación del proyecto, montaje y servidor web/tablero de control | *[completar: p. ej. firmware MQTT del ESP32, montaje físico, tomas del prototipo para el video]* |
-| Camilo Gutiérrez | Colaborador | Grabación y edición del video, compra de materiales y montaje | *[completar: p. ej. módulo de IA con Gemini, configuración de Ubidots y de los correos, edición del video]* |
-| Daniel Sanabria | Colaborador | Documentación de la Wiki, evapotranspiración potencial (ET₀) y banco de pruebas | *[completar: p. ej. gateway en la Raspberry Pi (Mosquitto, SQLite, reenvío a Ubidots), recolección de datos reales, Wiki]* |
+| Manuel Carreño | Líder | Simulación del proyecto, montaje y servidor web/tablero de control | Firmware MQTT del ESP32, montaje físico, tomas del prototipo para el video |
+| Camilo Gutiérrez | Colaborador | Grabación y edición del video, compra de materiales y montaje | Módulo de IA con Gemini, configuración de Ubidots y de los correos, edición del video |
+| Daniel Sanabria | Colaborador | Documentación de la Wiki, evapotranspiración potencial (ET₀) y banco de pruebas | Gateway en la Raspberry Pi (Mosquitto, SQLite, reenvío a Ubidots), recolección de datos reales, Wiki |
