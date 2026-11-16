@@ -2,6 +2,16 @@
 
 ## 5.1 Conclusiones
 
+### Challenge #3
+- Se integró un ecosistema IoT completo que cumple la cadena exigida: adquisición en el ESP32 → MQTT → gateway en Raspberry Pi → almacenamiento y procesamiento local en SQLite → MQTT/TLS → plataforma en la nube (Ubidots) → notificación a las autoridades. Cada eslabón quedó evidenciado en el banco de pruebas (sección 3.10).
+- La arquitectura es **local primero**: la alarma física, la OLED y el tablero local funcionan sin internet, y el gateway guarda todo en SQLite y reenvía lo pendiente al reconectarse, con la hora original. Esto es coherente con el contexto rural del reto, donde la conectividad no está garantizada.
+- Separar la **alerta inmediata** (fusión en el ESP32, reenvío por evento y correos de Ubidots) de la **recomendación de la IA** (cada 15 min) permite reaccionar en segundos sin gastar la cuota de la API. La IA aporta contexto y tendencia, no reemplaza la alarma.
+- Usar los **datos reales recolectados por el propio prototipo** como línea base de la IA (743 lecturas) hace que la detección de anomalías compare contra el comportamiento real del sitio, no contra valores supuestos.
+- El diseño del módulo de IA prioriza la **confiabilidad**: si Gemini falla o "inventa" cifras, se usa una plantilla con los números calculados por la estadística, y `horas_a_critico` solo se estima cuando hay evidencia suficiente de descenso.
+- Las decisiones de diseño respondieron a restricciones reales y no solo técnicas: dos dispositivos en Ubidots y envío cada 5 min por los límites del plan gratuito STEM, ACL de mínimo privilegio en Mosquitto y credenciales fuera del código del gateway.
+
+### Challenge #1 y #2
+
 - Es posible implementar un sistema de alerta temprana de riesgo hídrico con notificación local (LEDs, buzzer, OLED) y un tablero de control web embebido dentro de la misma WLAN del sitio, sin depender de infraestructura de red externa ni de MQTT, cumpliendo las restricciones técnicas de Challenge #2.
 - Incorporar la evapotranspiración potencial (ET₀) mediante el modelo de Turc permitió aprovechar variables ya medidas (temperatura, humedad) sin requerir sensores adicionales (piranómetro, anemómetro), respondiendo directamente a la retroalimentación recibida en Challenge #1.
 - Migrar la medición de un `loop()` secuencial a una arquitectura de dos tareas de FreeRTOS en los dos núcleos del ESP32 permitió cumplir el requisito técnico de medición en hilo separado, y además demostró en las pruebas de robustez que la actividad de red no interfiere con la frecuencia de muestreo de los sensores.
@@ -10,6 +20,16 @@
 
 ## 5.2 Retos durante el desarrollo
 
+### Challenge #3
+- **IP cambiante del broker.** El hotspot asignaba una IP distinta a la Raspberry en cada conexión. Se resolvió con mDNS (`gateway-hidrico.local`) y una IP de respaldo, resolviendo la dirección en cada reconexión.
+- **Límites del plan STEM de Ubidots.** Máximo 10 variables por dispositivo y un volumen diario limitado. Se resolvió con dos dispositivos (`nodo01` y `nodo01-ctrl`) y un reenvío cada 5 min más envíos inmediatos por evento.
+- **Concurrencia en dos dispositivos.** En el ESP32, las tareas de medición, red, MQTT y registro comparten datos con mutex, y todas las llamadas a `PubSubClient` quedan en una sola tarea. En el gateway, dos hilos con conexiones SQLite separadas y la base en modo WAL.
+- **Hora de los datos.** Las filas sin NTP del CSV se reconstruyeron a partir de un ancla del mismo arranque, y cada envío a Ubidots lleva la hora original de la lectura.
+- **Datos de Excel.** El CSV pasó por Excel (separador `;`, BOM y posible coma decimal). El importador detecta y corrige estos casos.
+- **Evitar que la IA invente cifras.** Se agregaron dos chequeos automáticos a la respuesta de Gemini: que cada cifra exista en los datos (`chequear_numeros`) y que no afirme un descenso que la estadística no detectó (`chequear_coherencia`). Si alguno falla, se usa una plantilla de respaldo.
+
+### Challenge #1 y #2
+
 - Elegir un modelo de evapotranspiración que usara variables ya medidas por el prototipo, sin agregar sensores nuevos ni una complejidad de implementación inmanejable en el tiempo disponible — resuelto con el modelo de Turc, que incorpora humedad además de temperatura sin requerir viento.
 - Migrar la arquitectura del firmware de un `loop()` simple a dos tareas de FreeRTOS sincronizadas por mutex, sin introducir condiciones de carrera sobre los datos compartidos con el servidor web.
 - Conseguir un instrumento de referencia de humedad (higrómetro) para poder calibrar esa variable, que en Challenge #1 se había dejado como limitación por falta del instrumento.
@@ -17,6 +37,16 @@
 - Coordinar el banco de pruebas entre los horarios disponibles del equipo y el acceso al prototipo físico, terminado en distintas sesiones.
 
 ## 5.3 Trabajo futuro
+
+### Challenge #3
+- Cifrar también el tramo ESP32 → Mosquitto (MQTT sobre TLS en el puerto 8883) y sacar las credenciales del `.ino` a un `secrets.h` excluido de Git.
+- Excluir de la fusión local las variables con falla de sensor y reemplazar el `while (1)` del arranque por un modo degradado (ver [Autoevaluación](04‐Autoevaluacion)).
+- Filtrar lecturas atípicas antes de calcular la tasa de descenso, o usar una regresión robusta.
+- Validar `horas_a_critico` con un descenso gradual real de varias horas y ampliar la línea base con recolecciones de 24 h y en distintas épocas del año.
+- Soportar varios nodos por gateway y migrar a un plan de Ubidots (o a una plataforma propia) que permita el despliegue en varios municipios.
+- Disparar una consulta extra a la IA cuando cambie el estado, además de la periódica de 15 min, para reducir el desfase observado en la demostración.
+
+### Challenge #1 y #2
 
 - Corregir el manejo de fallos del HC-SR04 y del BME280 para que activen un estado de error explícito ante lecturas fuera de rango físico, en vez de propagar valores inválidos al algoritmo de fusión (ver [Autoevaluación](04‐Autoevaluacion)).
 - Incorporar un módulo RTC para trackear Tmax/Tmin sobre ciclos reales de 24 horas, sin depender de una ventana de software.
@@ -48,3 +78,27 @@
 [10] L. Turc, "Evaluation des besoins en eau d'irrigation, évapotranspiration potentielle," Annales Agronomiques, vol. 12, pp. 13–49, 1961.
 
 [11] C.-Y. Xu and V. P. Singh, "Evaluation and generalization of radiation-based methods for calculating evaporation," Hydrological Processes, vol. 14, no. 2, pp. 339–349, 2000.
+
+[12] OASIS, "MQTT Version 3.1.1," OASIS Standard, 2014. [En línea]. Disponible: https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html
+
+[13] Eclipse Foundation, "Eclipse Mosquitto: mosquitto.conf man page." [En línea]. Disponible: https://mosquitto.org/man/mosquitto-conf-5.html
+
+[14] Eclipse Foundation, "Eclipse Paho MQTT Python Client (paho-mqtt)." [En línea]. Disponible: https://pypi.org/project/paho-mqtt/
+
+[15] Ubidots, "Ubidots Developer Documentation: MQTT API." [En línea]. Disponible: https://docs.ubidots.com/
+
+[16] Google, "Gemini API documentation." [En línea]. Disponible: https://ai.google.dev/gemini-api/docs
+
+[17] SQLite, "Write-Ahead Logging." [En línea]. Disponible: https://www.sqlite.org/wal.html
+
+[18] S. Cheshire and M. Krochmal, "Multicast DNS," RFC 6762, IETF, 2013. [En línea]. Disponible: https://www.rfc-editor.org/rfc/rfc6762
+
+[19] T. Bray, Ed., "The JavaScript Object Notation (JSON) Data Interchange Format," RFC 8259, IETF, 2017. [En línea]. Disponible: https://www.rfc-editor.org/rfc/rfc8259
+
+[20] N. O'Leary, "PubSubClient: A client library for MQTT messaging (Arduino)." [En línea]. Disponible: https://github.com/knolleary/pubsubclient
+
+[21] Enunciado Challenge #3, IoT 262, Universidad de La Sabana, 2026-2.
+
+[22] B. Iglewicz and D. C. Hoaglin, *How to Detect and Handle Outliers*, ASQC Quality Press, Milwaukee, 1993.
+
+[23] P. K. Sen, "Estimates of the regression coefficient based on Kendall's tau," Journal of the American Statistical Association, vol. 63, no. 324, pp. 1379–1389, 1968.

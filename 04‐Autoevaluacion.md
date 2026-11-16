@@ -23,3 +23,32 @@
 - Medir consumo energético con instrumentación real (multímetro o medidor USB de energía) en vez de estimación teórica.
 - Diseñar un escenario de prueba que permita variar humedad y amplitud térmica de forma independiente, para aislar mejor el efecto del ET₀ en el score final.
 - Agregar validación de rango físico en las lecturas de sensores (`isnan()`, límites físicos razonables) y activar un estado de error explícito ante lecturas inválidas, en vez de dejar que se propaguen al algoritmo de fusión.
+
+## 4.4 Autoevaluación del banco de pruebas del Challenge #3
+
+**Lo que se cubrió bien**
+- Se validó la **cadena completa** de extremo a extremo, con evidencia independiente en cada eslabón (Monitor Serial, log del gateway, dashboard de Ubidots y bandeja de correo). No se probaron los componentes solo por separado.
+- La línea base de la IA usa **datos reales del prototipo** (743 filas, unas 6,2 h repartidas en 4 días y franjas horarias distintas), no datos sintéticos. La importación se verificó con un informe de calidad y una prueba de idempotencia.
+- Se probó el caso de **falla de sensor** de punta a punta (correos de falla y recuperación).
+
+**Seguimiento de limitaciones anteriores**
+- *Falso 100 % del HC-SR04 (Challenge #1 y #2):* **corregido en parte.** Ahora el ESP32 marca `fallo_hcsr04 = true` y envía `nivel_pct = null`, de modo que el gateway, Ubidots y la IA ya no reciben un dato falso. Pero **la fusión local del ESP32 sigue usando el nivel calculado con `distancia = −1`**: (40 − (−1)) / 40 → 102,5 %, que se recorta a 100 %. Para la alarma local, el tanque se ve "lleno" durante la falla.
+- *BME280 desconectado:* **corregido en parte.** El ESP32 detecta `NaN` y envía `null` con `fallo_bme280 = true`. En la fusión local, las comparaciones con `NaN` dan falso, así que temperatura, humedad y ET₀ aportan riesgo 0 y el riesgo se **subestima** durante la falla.
+- *Histórico no persistente (Challenge #2):* **corregido.** Ahora todo queda en SQLite en el gateway y en el CSV de la flash del ESP32.
+
+**Limitaciones nuevas**
+- **Caída forzada en la demostración.** La caída de 86 % a 0 % en segundos no es realista. Sirve para mostrar el cambio de estado, pero no valida la estimación de `horas_a_critico`, que necesita un descenso claro y sostenido (más de 3 h, o una caída de al menos 3 % si la ventana es más corta). Esa función de la IA **no quedó validada experimentalmente** con un descenso real.
+- **Desfase de la IA.** La recomendación se actualiza cada 15 min, así que durante unos minutos puede no coincidir con el estado actual (se vio en el video). Es una decisión de diseño (costo y cuota de la API), pero debe aclararse a los usuarios.
+- **Tasa sensible a lecturas atípicas.** Dos lecturas en 0 % llevaron la tasa a −45 %/h, y tardó varios minutos en normalizarse (sección 3.10.4).
+- **Pruebas sin registrar.** El silenciado remoto desde Ubidots (P8), la seguridad del broker (P10) y la tolerancia a la caída de internet (P11) están implementados en el código, pero no quedaron registrados como evidencia en esta Wiki. P8 se demostrará en vivo en la sustentación.
+- **Tramo local sin cifrar.** ESP32 → Mosquitto usa MQTT sin TLS (puerto 1883). Se protege con usuario, clave y ACL, pero dentro de la WLAN alguien podría ver el tráfico.
+- **Credenciales en el firmware.** Las claves de Wi-Fi, del tablero local y de MQTT están escritas como `#define` en el `.ino`. En los anexos de esta Wiki se ocultaron (`********`).
+- **Arranque frágil.** Si el BME280 o la OLED no responden al encender, `setup()` se queda en `while (1)`. El nodo no se conecta a MQTT ni reporta nada, aunque el resto del sistema sí sabe manejar una falla del BME280 en funcionamiento.
+- **Escala.** Las pruebas se hicieron con un solo nodo. El esquema de tópicos permite más nodos, pero no se probó la carga del gateway ni los límites del plan STEM con varios.
+
+## 4.5 Mejora futura del protocolo de pruebas (Challenge #3)
+- Ejecutar una prueba de **descenso gradual real** (vaciar el tanque de maqueta de forma controlada durante más de 3 h) para validar `horas_a_critico` contra el tiempo real hasta el 30 %.
+- Registrar con capturas las pruebas P8, P10 y P11, y medir la **latencia** de extremo a extremo (tiempo desde el cambio físico hasta el correo).
+- Contar los mensajes perdidos (`estado_seq["perdidos"]`) durante una corrida larga para estimar la confiabilidad del enlace MQTT con QoS 0.
+- En el firmware, excluir de la fusión local las variables con falla (o forzar ALERTA ante una falla) y reemplazar el `while (1)` del arranque por un modo degradado que siga publicando la falla.
+- En el gateway, descartar lecturas atípicas antes de la regresión (por ejemplo, un cambio de nivel físicamente imposible en 10 s) o usar la misma regresión robusta Theil-Sen que ya usa el módulo de IA, para que `tasa_nivel` (Ubidots) y la tasa de la IA no puedan diferir tanto ante lecturas atípicas.

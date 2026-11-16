@@ -171,3 +171,60 @@ Se conserva como evidencia histórica de la evolución del proyecto:
 | 2 - Crítico | 0.00 | 22.40 | 47.96 | 1712 | 1.70 | Rojo+buzzer | CRITICO ✅ |
 
 <img width="352" height="483" alt="Captura de pantalla 2026-08-22 171654" src="https://github.com/user-attachments/assets/d48c3ce3-6cc6-47ea-9f56-0cf59199e363" />
+
+---
+
+## 3.10 Banco de pruebas del Challenge #3: ecosistema conectado
+
+### 3.10.1 Configuración experimental
+
+| Elemento | Configuración usada |
+|---|---|
+| Nodo | ESP32 DevKit con HC-SR04, BME280, LDR, OLED, LEDs y buzzer; tanque de maqueta de 40 cm (`ALTURA_TANQUE_CM = 40.0`) |
+| Red | Hotspot Wi-Fi como "WLAN del sitio"; broker encontrado por mDNS (`gateway-hidrico.local`) |
+| Gateway | Raspberry Pi 5 con Mosquitto 2.0.21 y `gateway.py` como servicio systemd; SQLite en modo WAL |
+| Nube | Ubidots STEM, dispositivos `nodo01` y `nodo01-ctrl`. Intervalo de reenvío de **60 s en las pruebas y el video** (300 s en operación) |
+| IA | `ia_modulo.py` con Gemini `gemini-3.5-flash-lite`; en operación cada 15 min, y ejecutado a mano con `--una-vez` durante la demostración |
+| Periodos | Telemetría MQTT cada 10 s; medición local cada 2 s |
+
+### 3.10.2 Recolección de datos reales (línea base para la IA)
+
+Antes de conectar todo, el ESP32 registró sus lecturas en su memoria flash (`/datos.csv` en LittleFS, una fila cada 30 s) sin depender de Wi-Fi ni de la Raspberry. El CSV final se descargó desde el tablero local (`/api/datos.csv`) y se cargó a SQLite con `importar_csv.py`. Informe de importación del 9 de noviembre de 2026:
+
+| Indicador | Resultado |
+|---|---|
+| Filas leídas | **743** |
+| Con hora propia (NTP) / reconstruida / sin hora | 739 / 2 / 2 (las 2 sin hora se excluyen del análisis temporal) |
+| Filas rechazadas por formato | **0** |
+| Filas con falla de sensor (`fallo_hcsr04` o `fallo_bme280`) | **0** |
+| Intervalo de registro | 30 s |
+| Tramos recolectados | 1 nov, 3:46–5:38 p. m. · 5 nov, 10:23 a. m.–12:16 p. m. · 7 nov, 1:49–2:50 p. m. · 8 nov, 4:06–5:30 p. m. (≈ 6,2 h en total) |
+| Prueba de idempotencia (segunda importación del mismo archivo) | **0 insertadas, 743 ya existentes**: no se duplicó ningún dato |
+
+> *[Opcional: agregar aquí una gráfica o tabla de nivel, temperatura y humedad de la recolección (mín., máx., media por tramo) generada desde `datos_finales_recoleccion.xlsx`.]*
+
+### 3.10.3 Pruebas funcionales y resultados
+
+Las pruebas P1 a P7 se ejecutaron el **13 de noviembre de 2026** y quedaron registradas en el video de validación y en el log del gateway.
+
+| # | Prueba | Procedimiento | Resultado esperado | Resultado obtenido | Evidencia |
+|---|---|---|---|---|---|
+| P1 | Publicación MQTT desde el ESP32 | Encender el nodo y observar el Monitor Serial | Publicación cada 10 s con el JSON completo | ✅ `MQTT publish OK: {"seq":…,"temp_c":22.02,…}`. Lecturas en estado NORMAL: 22.02 °C, nivel 86.79 %, ET₀ 0.39 mm/día, distancia 5.28 cm | Video (monitor serial) |
+| P2 | Recepción, validación y guardado en SQLite | Observar el log del gateway | Una fila guardada por mensaje, con `seq` consecutivo | ✅ `Guardada seq=360…380 origen=mqtt`, una cada ~10 s, sin avisos de hueco de `seq` | Video (consola del gateway) |
+| P3 | Cálculo de la tasa de descenso | Forzar una caída del nivel y observar `tasa` | Tasa negativa ante el descenso | ✅ Con la caída simulada (`nivel=0`, `estado=2` en seq 360–361) la tasa llegó a **−45.1 %/h**. Ver el análisis en 3.10.4 | Log del gateway |
+| P4 | Reenvío a Ubidots (periódico y por evento) | Observar `[reenvio]` y el dashboard | Envío inmediato al cambiar el estado y luego uno cada intervalo | ✅ `Enviada a Ubidots la fila id=2333 … por cambio de estado/fallo` (13:14:34), y luego ids 2339, 2345 y 2351 a las 13:15:34, 13:16:34 y 13:17:35 (**cada 60 s**, el intervalo de prueba) | Log + dashboard |
+| P5 | Cambio de estado en el tablero global | Provocar el estado CRÍTICO | El indicador "Estado del tanque" pasa a CRÍTICO (rojo) | ✅ Pasó de *Normal* (verde, nivel 86.8 %) a *Crítico* (rojo, nivel 0.0) | Video (Ubidots) |
+| P6 | Notificaciones por correo | Revisar la bandeja de las autoridades | Un correo por cada cambio de estado o de falla | ✅ Llegaron: *ALERTA – Tanque nodo01 en riesgo*, *CRÍTICO – Tanque nodo01*, *Sale de CRÍTICO*, *Normalizado*, *FALLA DE SENSOR – nodo01* y *Sensor recuperado – nodo01* | Video (Gmail) |
+| P7 | Módulo de IA | Ejecutar `ia_modulo.py --una-vez` y observar el gateway y Ubidots | Resultado recibido y reenviado a `nodo01-ctrl` | ✅ `Resultado de IA recibido (fuente=estadistica+llm)` y `IA reenviada a nodo01-ctrl: horas_a_critico=-1`. Recomendación en el tablero: *"El nivel del tanque está en 86.8 % con riesgo 24h bajo. Mantener la vigilancia en el suministro municipal."* | Log + dashboard |
+| P8 | Silenciar la alarma desde Ubidots | Activar el interruptor `silenciar_alarma` con la alarma sonando | El buzzer se apaga, el serial muestra `Alarma silenciada: SI` y el interruptor vuelve a 0 | *[completar: se demostrará en vivo en la sustentación; agregar pantallazo del log `SILENCIAR: Ubidots=1.0 -> publicado…` si se captura antes]* | Sustentación |
+| P9 | Falla de sensor | Desconectar el HC-SR04 o el BME280 | `null` en los campos afectados, `fallo_sensor = 1` en Ubidots y correo de falla | ✅ Correos de *FALLA DE SENSOR* y *Sensor recuperado* recibidos; widget "Fallo de sensor" en *Sensores OK* tras la recuperación | Gmail + dashboard |
+| P10 | Seguridad del broker | Intentar conectar sin usuario, o con `esp32` a un tópico no permitido | Conexión rechazada / publicación descartada | *[completar si se probó: p. ej. `mosquitto_pub` sin credenciales → "not authorised"]* | — |
+| P11 | Tolerancia a la caída de internet | Desconectar la Raspberry de internet unos minutos | Las filas quedan con `enviado_nube = 0` y se envían al volver, con su hora original | *[completar si se probó]* | — |
+
+### 3.10.4 Análisis de resultados
+
+- **Cadena completa validada.** Las pruebas P1–P7 y P9 muestran el flujo completo: sensor → ESP32 → MQTT → validación → SQLite → Ubidots → correo, más el resultado de la IA. Cada eslabón deja evidencia propia (serial, log del gateway, dashboard y bandeja de correo).
+- **Reenvío por evento.** El primer envío después del cambio a CRÍTICO salió *en el mismo segundo* en que el gateway recibió la lectura (13:14:34), sin esperar el intervalo. Eso confirma que una autoridad se entera de un cambio de estado de inmediato aunque el reenvío periódico sea cada 5 min.
+- **Sensibilidad de la tasa a lecturas atípicas (hallazgo).** Las dos lecturas en 0 % de la caída simulada hicieron que la regresión de 30 min diera −45 %/h. Después, aunque el nivel volvió a 86.8 %, la tasa fue bajando poco a poco (−43 → −36 → −27 → −12 %/h en unos 3 min), a medida que la ventana acumulaba lecturas normales. La pendiente por mínimos cuadrados es sensible a valores atípicos. En un tanque real el nivel no cae 86 puntos en 10 s, así que una lectura así debería tratarse como atípica. Se deja como mejora en la [Autoevaluación](04‐Autoevaluacion).
+- **Desfase de la recomendación de la IA.** En el video, el tablero muestra *Crítico* mientras la recomendación todavía habla del 86.8 %. **Es el comportamiento esperado del diseño:** la IA se consulta cada 15 min (o a mano con `--una-vez`), no en cada lectura. La caída de 86 % a 0 % en segundos es una condición forzada para la demostración. En un tanque real el descenso es gradual (horas o días), así que la actualización cada 15 min es suficiente y evita gastar la cuota de la API. Los indicadores críticos (estado, alarma y correo) **no dependen de la IA** y reaccionan al instante.
+- **`horas_a_critico = -1`.** El módulo de IA solo estima el plazo si hay un **descenso claro**: una pendiente Theil-Sen negativa con su intervalo de confianza del 95 % entero por debajo de 0, una caída mayor que el doble del ruido del sensor y al menos 12 lecturas. Con menos de 3 h de datos, además, la caída debe ser de 3 % o más. En la lectura en vivo de la demostración el nivel estaba estable en 86.8 %, así que devolvió `null`, que el gateway traduce a −1 para Ubidots. Es una salida conservadora: la IA prefiere no estimar antes que estimar mal.

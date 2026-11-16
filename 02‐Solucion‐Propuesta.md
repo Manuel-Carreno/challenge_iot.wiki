@@ -13,7 +13,13 @@ El diseño original contemplaba un **BME280** (temperatura + humedad + presión 
 
 | Tipo | Restricción |
 |---|---|
-| Técnica | No se puede usar dispositivos como la Raspberry Pi, por eso se usa la ESP32. |
+| Técnica (Challenge #1 y #2) | No se permitía usar dispositivos como la Raspberry Pi, por eso todo el procesamiento estaba en el ESP32. **En Challenge #3 esta restricción cambia:** el enunciado exige una Raspberry Pi como gateway IoT (ver fila siguiente). |
+| Técnica (Challenge #3) | Se debe usar un microcontrolador como dispositivo IoT y una **Raspberry Pi como gateway**. Se usó un ESP32 DevKit (nodo01) y una **Raspberry Pi 5** con Raspberry Pi OS, que ejecuta Mosquitto 2.0.21 y el servicio `gateway.py`. |
+| Técnica (Challenge #3) | Toda la comunicación ESP32 ↔ gateway y gateway ↔ plataforma IoT debe ser **MQTT**. ESP32 → Mosquitto local (puerto 1883, con usuario y clave) y gateway → Ubidots (MQTT sobre TLS, puerto 8883). |
+| Técnica (Challenge #3) | Los datos deben **almacenarse localmente antes de enviarse a la nube**. Cada lectura se valida y se guarda en SQLite (`lecturas.db`) antes de reenviarse. Si no hay internet, queda marcada como pendiente (`enviado_nube = 0`). |
+| Técnica (Challenge #3) | El sistema debe integrar un **módulo de IA** para predicción, anomalías o recomendación. Se combinó un análisis estadístico sobre la línea base real con Google Gemini (`gemini-3.5-flash-lite`) para redactar la recomendación (ver [página 10](10-Modulo-de-Inteligencia-Artificial)). |
+| Económica (Challenge #3) | Se usó el **plan gratuito STEM de Ubidots**, que limita las variables por dispositivo (máx. 10) y el volumen de datos diario. Por eso se crearon dos dispositivos (`nodo01` y `nodo01-ctrl`) y el gateway envía una lectura cada 5 min (más un envío inmediato si cambia el estado o falla un sensor), en lugar de una cada 10 s. La IA se consulta cada 15 min para no gastar la cuota de la API. |
+| Seguridad (Challenge #3) | El acceso a los tableros local y global debe estar restringido. Tablero local con autenticación básica. Mosquitto sin acceso anónimo, con usuarios y ACL por tópico. Ubidots con cuentas de usuario y token guardado solo en `/etc/gateway-hidrico.env` (permisos 600, fuera de Git). |
 | Técnica (Challenge #2) | La medición debe ejecutarse desde una ISR o un hilo distinto al hilo principal. Se implementó mediante dos tareas de FreeRTOS ejecutadas en los dos núcleos del ESP32 (`tareaMedicion` en el Core 1, `tareaRed` en el Core 0), sincronizadas mediante un mutex sobre la estructura de datos compartida. |
 | Técnica (Challenge #2) | El tablero de control debe alojarse en un servidor web embebido dentro del microcontrolador, restringido a la WLAN del sitio, sin usar MQTT. Se implementó con `AsyncWebServer`, protegido con autenticación básica (usuario/clave), alcanzable únicamente por dispositivos conectados a la misma red Wi-Fi local. |
 | Económica | Para la medición solar usualmente se usa un piranómetro, cuyo precio se salía del presupuesto del proyecto; se usó un LDR como proxy, y posteriormente (Challenge #2) un modelo matemático (Turc) para estimar la evapotranspiración sin necesitar ese sensor — ver [Mejoras respecto al Challenge #1](06-Mejoras-respecto-al-Challenge-1). |
@@ -226,6 +232,7 @@ scoreFinal = riesgoNivel*0.40 + riesgoHum*0.20 + riesgoTemp*0.10 + riesgoLuz*0.1
 | LDR | GPIO 34 | `analogRead`, rango 0–4095, umbral `UMBRAL_LUZ = 2000` en software |
 | Buzzer activo | GPIO 14 | `tone()`/`noTone()` |
 | WiFi | Interno (sin pin dedicado) | Módulo WiFi integrado del ESP32, usado por `tareaRed` |
+| Raspberry Pi 5 (gateway) | Conexión inalámbrica a la misma WLAN | **Challenge #3.** No se cablea al ESP32: se comunican por Wi-Fi mediante MQTT. El ESP32 la encuentra por mDNS como `gateway-hidrico.local` (con una IP de respaldo) |
 
 Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (enlace en [Anexos](07-Anexos)).
 
@@ -247,3 +254,267 @@ Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (
 - **Canales:** venta directa/kits DIY, alianzas con la CAR o alcaldías municipales para despliegue comunitario.
 - **Costos:** dominados por el hardware (ESP32 + sensores genéricos), replicable en volumen a bajo costo unitario; el tablero de control no añade costo de hardware adicional (se aloja en el mismo ESP32).
 - **Escalabilidad:** el mismo firmware sirve para distintos tamaños de tanque recalibrando únicamente `ALTURA_TANQUE_CM`, y la latitud/día juliano son los únicos parámetros a ajustar por sitio de despliegue.
+
+---
+
+# Challenge #3: arquitectura IoT conectada
+
+> Las secciones 2.1 a 2.7 describen el nodo ESP32, que se mantiene casi igual: misma lógica de fusión, mismos umbrales y misma alarma local. Las secciones 2.8 a 2.14 documentan lo que se agregó en Challenge #3: MQTT, el gateway, la base de datos local, la plataforma en la nube, el módulo de IA y el control remoto de la alarma.
+
+## 2.8 Arquitectura general del ecosistema
+
+**Diagrama de bloques: hardware y red**
+
+```mermaid
+flowchart LR
+  subgraph SITIO["Punto de suministro (WLAN del sitio)"]
+    S["Sensores<br/>HC-SR04 · BME280 · LDR"] --> E["ESP32 DevKit<br/>nodo01"]
+    E --> A["Alarma in situ<br/>LEDs · buzzer · OLED"]
+    E --> W["Tablero web local<br/>(AsyncWebServer + auth básica)"]
+    E <-- "MQTT 1883<br/>usuario esp32" --> M["Mosquitto 2.0.21<br/>(Raspberry Pi 5)"]
+    M <--> G["gateway.py<br/>(servicio systemd)"]
+    G <--> DB[("SQLite<br/>lecturas.db")]
+    IA["Módulo de IA<br/>ia_modulo.py + comun.py"] -- "solo lectura" --> DB
+    IA -- "MQTT tópico ia" --> M
+  end
+  G <-- "MQTT/TLS 8883<br/>token" --> U["Ubidots (plan STEM)<br/>nodo01 · nodo01-ctrl"]
+  IA <-- "HTTPS" --> GEM["Google Gemini API"]
+  U --> C["Correos de alerta<br/>a las autoridades"]
+  U --> T["Tablero global<br/>(navegador PC o celular)"]
+```
+
+**Diagrama de bloques: software, por capas**
+
+| Capa | Dónde corre | Componentes | Responsabilidad |
+|---|---|---|---|
+| Percepción y actuación | ESP32 | `tareaMedicion` (core 1) | Lee los sensores, calcula ET₀, aplica la fusión, maneja LEDs, buzzer y OLED |
+| Interfaz local | ESP32 | `tareaRed` (core 0) | Wi-Fi, NTP, tablero web local, API REST (`/api/estado`, `/api/historial`, `/api/silenciar`) |
+| Comunicación | ESP32 | `tareaMQTT` (core 0) | Publica la telemetría cada 10 s, envía el estado online/offline y recibe el comando de silenciar |
+| Broker | Raspberry Pi | Mosquitto | Autenticación y autorización (ACL) de los clientes MQTT |
+| Procesamiento local | Raspberry Pi | `gateway.py` (hilo `MainThread`) | Valida el JSON, detecta huecos de `seq`, guarda en SQLite y calcula la tasa de descenso del nivel |
+| Integración con la nube | Raspberry Pi | `gateway.py` (hilo `reenvio`) | Reenvía a Ubidots las filas pendientes, la IA y el relevo del comando de silenciar |
+| Inteligencia | Raspberry Pi + API | `ia_modulo.py` + `comun.py` + Gemini | Línea base por hora, anomalías (z robusto), tasa Theil-Sen, horas a nivel crítico, riesgo a 24 h y recomendación en texto. **Nunca dispara ni cancela una alerta** |
+| Presentación global | Nube | Ubidots | Dashboard, histórico, eventos de correo e interruptor de silenciar |
+
+## 2.9 Protocolo MQTT: tópicos y contrato de datos
+
+**Tópicos del broker local (Mosquitto en la Raspberry Pi)**
+
+| Tópico | Publica | Se suscribe | QoS | Retenido | Contenido |
+|---|---|---|---|---|---|
+| `sabana/hidrico/nodo01/telemetria` | ESP32 (cada 10 s) | gateway | 0 | No | JSON de telemetría (ver abajo) |
+| `sabana/hidrico/nodo01/estado_dispositivo` | ESP32 (`online`) y el broker (`offline`, como *Last Will*) | gateway | 0 | **Sí** | `online` / `offline` |
+| `sabana/hidrico/nodo01/cmd/silenciar` | gateway | ESP32 | **1** | No | `{"silenciar": true}` |
+| `sabana/hidrico/nodo01/ia` | módulo de IA (cada 15 min) | gateway | 1 | **Sí** | Resultado de la IA (ver [página 10](10-Modulo-de-Inteligencia-Artificial)) |
+
+**Por qué estos QoS.** La telemetría usa QoS 0 porque llega una nueva cada 10 s: si se pierde una, la siguiente la reemplaza, y el gateway detecta la pérdida por el hueco en `seq`. El comando de silenciar y el resultado de la IA usan QoS 1 porque son mensajes únicos que no pueden perderse.
+
+**Contrato JSON de la telemetría** (lo genera `publicarTelemetriaMQTT()` en el firmware y lo valida `validar()` en el gateway):
+
+```json
+{
+  "seq": 380, "ts_dispositivo": 1794248254,
+  "temp_c": 22.02, "hum_pct": 55.3, "pres_hpa": 752.4,
+  "nivel_pct": 86.79, "dist_cm": 5.28, "luz_adc": 1830,
+  "et0_mm_dia": 0.39, "puntaje": 0.1, "estado": 0,
+  "alarma_silenciada": false, "fallo_hcsr04": false, "fallo_bme280": false,
+  "rssi": -58
+}
+```
+*(Los valores del ejemplo son ilustrativos.)*
+
+| Campo | Tipo | Regla de validación en el gateway |
+|---|---|---|
+| `seq` | entero ≥ 0 | Obligatorio. Se usa para detectar mensajes perdidos o reinicios del ESP32 |
+| `ts_dispositivo` | entero ≥ 0 (época UTC, de NTP) | `0` = el ESP32 todavía no tiene hora NTP |
+| `estado` | 0 / 1 / 2 | 0 NORMAL, 1 ALERTA, 2 CRÍTICO |
+| `temp_c`, `hum_pct`, `pres_hpa` | real o `null` | Rangos del BME280: −40…85 °C, 0…100 %, 300…1100 hPa |
+| `nivel_pct`, `dist_cm` | real o `null` | 0…100 % y 0…400 cm (alcance del HC-SR04) |
+| `luz_adc` | entero | 0…4095 (ADC de 12 bits) |
+| `et0_mm_dia` | real o `null` | 0…20 mm/día |
+| `alarma_silenciada`, `fallo_hcsr04`, `fallo_bme280` | booleanos | Deben ser `true`/`false` |
+| `rssi` | entero | −120…0 dBm |
+
+Si un sensor falla, el ESP32 **no inventa un valor**: envía `null` en sus campos y pone en `true` la bandera de fallo correspondiente. Un JSON que no cumpla el contrato se **rechaza y queda registrado en el log**, sin guardarse.
+
+## 2.10 Gateway IoT (Raspberry Pi 5)
+
+El gateway es el servicio `gateway.py` (Python 3 + `paho-mqtt` v2). Se ejecuta con systemd (`gateway.service`): arranca solo después de la red y de Mosquitto, y se reinicia solo si falla (`Restart=always`). Toda la configuración y las credenciales se leen de variables de entorno en `/etc/gateway-hidrico.env`, que no se sube a Git.
+
+**Hilo principal (`MainThread`): recepción y procesamiento local**
+1. Se suscribe a `telemetria`, `estado_dispositivo` e `ia`.
+2. Valida cada JSON contra el contrato de la sección 2.9.
+3. Revisa la secuencia (`revisar_seq`): un salto en `seq` se cuenta como mensajes perdidos, y un `seq` menor que el anterior indica un posible reinicio del ESP32.
+4. Calcula la **tasa de cambio del nivel** (`tasa_nivel_pct_h`). Es la pendiente de la recta de mínimos cuadrados del nivel en los **últimos 30 min**, en % por hora. Exige al menos 5 lecturas que cubran al menos 5 min.
+5. Guarda la fila en SQLite con la hora de recepción (`recibido_en`, UTC) y `enviado_nube = 0`.
+6. Despierta al hilo de reenvío.
+
+**Hilo `reenvio`: integración con Ubidots** (tiene su propia conexión SQLite y su propio cliente MQTT/TLS)
+- Envía la lectura pendiente más reciente **cada `UBIDOTS_INTERVALO_S`** (300 s en operación y 60 s en las pruebas y el video). Además, **envía de inmediato** si cambió el `estado` o la condición de `fallo_sensor`.
+- Cada valor lleva el **timestamp original** de la lectura, así que si hubo un corte de internet, el histórico de Ubidots queda en el orden correcto.
+- Si no hay conexión, las filas siguen con `enviado_nube = 0` y se envían al volver. Las que tienen más de 24 h quedan solo en local, para no saturar el plan.
+- Respeta el límite de envíos por segundo de Ubidots, con una pausa de 1,1 s entre publicaciones.
+- Reenvía el resultado de la IA y hace el relevo del comando de silenciar (sección 2.12).
+
+**Por qué el gateway calcula la tasa y no el ESP32.** El ESP32 solo conoce la lectura actual y un buffer de 20 muestras en RAM. El gateway tiene el histórico persistente, así que puede calcular una tendencia real (cuánto baja el nivel por hora), que es la señal clave para anticipar el desabastecimiento.
+
+## 2.11 Base de datos local (SQLite)
+
+Una sola tabla, `lecturas`, guarda tanto la telemetría en vivo (`origen = 'mqtt'`) como la recolección real importada desde el CSV del ESP32 (`origen = 'csv'`). También se puede usar `origen = 'prueba'` para separar las corridas de prueba.
+
+| Columna | Uso |
+|---|---|
+| `id`, `origen`, `recibido_en` | Identificador, procedencia del dato y hora UTC de recepción |
+| `hora_reconstruida` | 1 si la hora se reconstruyó al importar el CSV (fila sin NTP) |
+| `ts_dispositivo`, `boot`, `uptime_s`, `seq` | Trazabilidad hacia el dispositivo |
+| `temp_c` … `rssi` | Las mismas variables del contrato JSON |
+| `tasa_nivel_pct_h` | Tasa de descenso calculada por el gateway |
+| `enviado_nube` | 0 = pendiente, 1 = ya enviada a Ubidots |
+
+- **Índices:** por `recibido_en` (consultas por tiempo de la IA y de la tasa), por `enviado_nube` (búsqueda de pendientes) y un **índice único `(boot, seq)` solo para `origen = 'csv'`**, que hace que importar el CSV dos veces no duplique filas.
+- **Modo WAL:** permite que el hilo principal escriba mientras el hilo de reenvío y la IA leen, sin bloquearse.
+- `importar_csv.py` carga el CSV de la recolección (separador `;` o `,`, con BOM de Excel) y reconstruye la hora de las filas sin NTP a partir de un ancla del mismo arranque: `hora = ts_ancla + (uptime_s − uptime_ancla)`. Al final imprime un informe de calidad.
+
+## 2.12 Plataforma IoT en la nube (Ubidots) y control remoto de la alarma
+
+**Dispositivos y variables** (el plan STEM permite máximo 10 variables por dispositivo, por eso son dos):
+
+| Dispositivo | Variables |
+|---|---|
+| `nodo01` | `temperatura`, `humedad`, `presion`, `nivel`, `luz`, `et0`, `puntaje_riesgo`, `estado`, `tasa_nivel`, `fallo_sensor` |
+| `nodo01-ctrl` | `ia_horas_a_critico` (con el texto de la recomendación, `riesgo_24h` y `fuente` en su *context*), `ia_anomalia`, `silenciar_alarma` |
+
+**Dashboard "Monitoreo hídrico – nodo01":** Estado del tanque, Nivel actual, Horas a nivel crítico (IA), Recomendación de IA, Silenciar alarma, Fallo de sensor, Anomalía (IA), Valores actuales, Histórico del nivel (24 h) y Temperatura y humedad.
+
+**Notificaciones por correo (eventos de Ubidots):** ALERTA (tanque en riesgo), CRÍTICO, Sale de CRÍTICO, Normalizado, FALLA DE SENSOR y Sensor recuperado.
+> *[PENDIENTE, Camilo: para cada evento, la condición exacta (variable y valor), los destinatarios y el mensaje. Agregar pantallazos de la configuración.]*
+
+**Acceso restringido:** el tablero solo es accesible con una cuenta de Ubidots autorizada. *[PENDIENTE, Camilo: indicar si se compartió por usuarios de la organización o por enlace con contraseña.]*
+
+**Diagrama de secuencia: silenciar la alarma desde Ubidots**
+
+```mermaid
+sequenceDiagram
+  actor Autoridad
+  participant U as Ubidots (nodo01-ctrl)
+  participant G as gateway.py (hilo reenvio)
+  participant M as Mosquitto
+  participant E as ESP32
+  Autoridad->>U: Activa el interruptor silenciar_alarma (=1)
+  U-->>G: /v1.6/devices/nodo01-ctrl/silenciar_alarma/lv → "1.0"
+  G->>M: publica {"silenciar": true} en .../cmd/silenciar (QoS 1)
+  M->>E: entrega el comando
+  E->>E: callbackMQTT → alarmaSilenciada = true → noTone()
+  G->>U: silenciar_alarma = 0 (el interruptor queda listo para otro uso)
+  Note over E: Si empieza un episodio de riesgo nuevo<br/>(NORMAL→ALERTA/CRÍTICO o ALERTA→CRÍTICO)<br/>la alarma se reactiva sola
+```
+
+La alarma también se puede silenciar desde el tablero web local (`POST /api/silenciar`). Las dos vías modifican la misma bandera, protegida por mutex.
+
+## 2.13 Diagramas UML del Challenge #3
+
+**Diagrama de secuencia: una lectura, del sensor a la nube**
+
+```mermaid
+sequenceDiagram
+  participant TM as tareaMedicion (core 1)
+  participant DC as datosCompartidos (mutex)
+  participant TQ as tareaMQTT (core 0)
+  participant M as Mosquitto
+  participant G as gateway.py
+  participant DB as SQLite
+  participant U as Ubidots
+  loop cada 2 s
+    TM->>TM: lee sensores, calcula ET₀, fusión y estado
+    TM->>DC: escribe lectura (bajo mutex)
+  end
+  loop cada 10 s
+    TQ->>DC: copia lectura (bajo mutex)
+    TQ->>M: publish telemetria (JSON)
+  end
+  M->>G: on_message
+  G->>G: validar() + revisar_seq()
+  G->>DB: calcular_tasa() (últimos 30 min) + INSERT
+  G->>G: despertar hilo reenvio
+  alt pasaron 300 s o cambió estado/fallo
+    G->>U: publish /v1.6/devices/nodo01 (con timestamp original)
+    G->>DB: UPDATE enviado_nube = 1
+  end
+```
+
+**Diagrama de componentes y clases principales del gateway**
+
+```mermaid
+classDiagram
+  class gateway_py {
+    +validar(d) (datos, motivo)
+    +revisar_seq(seq)
+    +pendiente_pct_h(puntos) float
+    +calcular_tasa(db, ahora, nivel) float
+    +guardar(db, d) float
+    +on_connect() / on_message()
+  }
+  class ReenvioUbidots {
+    -despertador: Event
+    -conectado: Event
+    -ia_pendiente: dict
+    -ultimo_enviado: (epoch, estado, fallo)
+    +iniciar()
+    +despertar()
+    +recibir_ia(datos)
+    -_on_message() relevo silenciar
+    -_enviar_ia()
+    -_enviar_pendientes(db)
+  }
+  class importar_csv_py {
+    +leer(ruta)
+    +reconstruir(filas)
+    +insertar(db, filas)
+    +informe(...)
+  }
+  class lecturas {
+    <<tabla SQLite>>
+  }
+  gateway_py --> ReenvioUbidots : crea si hay UBIDOTS_TOKEN
+  gateway_py --> lecturas : INSERT
+  ReenvioUbidots --> lecturas : SELECT/UPDATE pendientes
+  importar_csv_py --> lecturas : INSERT OR IGNORE (origen csv)
+```
+
+**Diagrama de estados de la alarma física (firmware)**
+
+```mermaid
+stateDiagram-v2
+  [*] --> Apagada
+  Apagada --> Sonando: estado pasa a ALERTA o CRÍTICO
+  Sonando --> Silenciada: botón web local o comando MQTT
+  Silenciada --> Sonando: nuevo episodio (NORMAL→riesgo o ALERTA→CRÍTICO)
+  Sonando --> Apagada: estado vuelve a NORMAL
+  Silenciada --> Apagada: estado vuelve a NORMAL
+```
+
+## 2.14 Seguridad, estándares y modelo de negocio (actualización del Challenge #3)
+
+**Seguridad aplicada**
+- **Mosquitto:** `allow_anonymous false`, claves cifradas en `/etc/mosquitto/passwd` y una ACL de mínimo privilegio. El usuario `esp32` solo puede escribir en `telemetria` y `estado_dispositivo`, y solo puede leer `cmd/#`. El usuario `gateway` lee y escribe `sabana/hidrico/#`.
+- **Ubidots:** conexión MQTT sobre **TLS (puerto 8883)** y token guardado en un archivo de entorno con permisos 600, fuera del repositorio.
+- **Tablero local:** autenticación HTTP básica en todas las rutas, incluida la descarga del CSV. El borrado del CSV además exige `POST` con `?confirmar=si`.
+- **Limitación reconocida:** el tramo ESP32 → Mosquitto va sin cifrar (puerto 1883), dentro de la WLAN del sitio. Ver [Autoevaluación](04‐Autoevaluacion).
+
+**Estándares y especificaciones aplicados en Challenge #3**
+
+| Estándar | Dónde se aplica |
+|---|---|
+| MQTT v3.1.1 (OASIS; ISO/IEC 20922) | Toda la comunicación ESP32 ↔ broker ↔ gateway ↔ Ubidots: QoS 0/1, mensajes retenidos y *Last Will* |
+| TLS (IETF) | Canal gateway → Ubidots |
+| JSON (RFC 8259) | Contrato de telemetría, comandos y resultado de la IA |
+| ISO 8601 / tiempo UTC | `recibido_en` en SQLite; las horas se muestran en America/Bogota solo en los informes |
+| NTP (RFC 5905) | Hora real del ESP32 para `ts_dispositivo` |
+| mDNS (RFC 6762) | El ESP32 encuentra el broker como `gateway-hidrico.local` |
+| HTTP Basic Authentication (RFC 7617) | Tablero web local |
+
+**Modelo de negocio (actualización).** La propuesta de valor se amplía: ya no es solo una alarma local, sino un **servicio de monitoreo** para alcaldías, juntas de acueductos veredales y la CAR.
+- **Hardware por punto:** nodo ESP32 de bajo costo. *[completar con el costo real de los componentes]*
+- **Gateway:** una Raspberry Pi por sitio, que puede atender varios nodos (los tópicos ya están organizados por nodo: `sabana/hidrico/<nodo>/…`).
+- **Nube e IA como suscripción:** el plan gratuito STEM de Ubidots sirve para el piloto. En un despliegue real se pasaría a un plan pago por número de dispositivos, más el consumo de la API de Gemini, que es bajo gracias a la consulta cada 15 min y al modelo *flash-lite*.
+- **Ingresos posibles:** venta o instalación del kit, más una mensualidad por punto monitoreado que incluye el tablero global, las alertas por correo y las recomendaciones de la IA.
