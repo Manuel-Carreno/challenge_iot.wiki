@@ -22,7 +22,7 @@ El diseño original contemplaba un **BME280** (temperatura + humedad + presión 
 | Seguridad (Challenge #3) | El acceso a los tableros local y global debe estar restringido. Tablero local con autenticación básica. Mosquitto sin acceso anónimo, con usuarios y ACL por tópico. Ubidots con cuentas de usuario y token guardado solo en `/etc/gateway-hidrico.env` (permisos 600, fuera de Git). |
 | Técnica (Challenge #2) | La medición debe ejecutarse desde una ISR o un hilo distinto al hilo principal. Se implementó mediante dos tareas de FreeRTOS ejecutadas en los dos núcleos del ESP32 (`tareaMedicion` en el Core 1, `tareaRed` en el Core 0), sincronizadas mediante un mutex sobre la estructura de datos compartida. |
 | Técnica (Challenge #2) | El tablero de control debe alojarse en un servidor web embebido dentro del microcontrolador, restringido a la WLAN del sitio, sin usar MQTT. Se implementó con `AsyncWebServer`, protegido con autenticación básica (usuario/clave), alcanzable únicamente por dispositivos conectados a la misma red Wi-Fi local. |
-| Económica | Para la medición solar usualmente se usa un piranómetro, cuyo precio se salía del presupuesto del proyecto; se usó un LDR como proxy, y posteriormente (Challenge #2) un modelo matemático (Turc) para estimar la evapotranspiración sin necesitar ese sensor — ver [Mejoras respecto al Challenge #1](06-Mejoras-respecto-al-Challenge-1). |
+| Económica | Para la medición solar usualmente se usa un piranómetro, cuyo precio se salía del presupuesto del proyecto; se usó un LDR como proxy, y posteriormente (Challenge #2) un modelo matemático (Turc) para estimar la evapotranspiración sin necesitar ese sensor — ver [Mejoras respecto al Challenge #1](08-Mejoras-respecto-al-Challenge-1). |
 | Espacio | El sistema debe caber junto a un tanque o reservorio pequeño; la maqueta usa un recipiente reducido (`ALTURA_TANQUE_CM`), no el tanque real. |
 | Escalabilidad | La lógica de fusión y los umbrales son constantes parametrizables, adaptables a tanques de distinto tamaño sin cambiar la lógica del código. |
 | Disponibilidad de componentes | Únicamente para la simulación el BME280 no está disponible en Wokwi, entonces se sustituyó por DHT22 + BMP180 (ver 2.0), sin alterar la lógica de riesgo. Tampoco se cuenta con piranómetro ni anemómetro, lo cual condicionó directamente la elección del modelo de evapotranspiración (Turc, en vez de Penman-Monteith). |
@@ -91,13 +91,13 @@ El diseño original contemplaba un **BME280** (temperatura + humedad + presión 
 
 ### 2.3.1 Variables de entrada y su rol
 
-El código implementado (ver [Anexos](07-Anexos)) evalúa **5 variables**: nivel de agua, temperatura, humedad relativa, luz, y evapotranspiración potencial (ET₀), cada una con su propio sub-puntaje de riesgo discreto y su propio peso.
+El código implementado (ver [Anexos](06‐Anexos)) evalúa **5 variables**: nivel de agua, temperatura, humedad relativa, luz, y evapotranspiración potencial (ET₀), cada una con su propio sub-puntaje de riesgo discreto y su propio peso.
 
 | Variable | Sensor / cálculo | Peso | Sub-puntaje posible | Justificación del peso |
 |---|---|---|---|---|
 | Nivel de agua | HC-SR04 (mediana de 5 lecturas) | **0.40** | 0, 1, 2 | Mayor peso: representa la disponibilidad física directa del recurso. |
 | Humedad relativa | BME280 | **0.20** | 0, 1, 2 | Humedad muy por debajo de lo normal es indicador fuerte de sequía atmosférica. |
-| Evapotranspiración potencial (ET₀) | Calculada (modelo de Turc, a partir de temperatura y humedad) | **0.20** | 0, 1, 2 | Nueva variable en Challenge #2: captura la tasa de pérdida de agua, no solo su nivel actual — ver [Mejoras respecto al Challenge #1](06-Mejoras-respecto-al-Challenge-1). |
+| Evapotranspiración potencial (ET₀) | Calculada (modelo de Turc, a partir de temperatura y humedad) | **0.20** | 0, 1, 2 | Nueva variable en Challenge #2: captura la tasa de pérdida de agua, no solo su nivel actual — ver [Mejoras respecto al Challenge #1](08-Mejoras-respecto-al-Challenge-1). |
 | Temperatura | BME280 | **0.10** | 0, 1 | Señal binaria (hay o no anomalía de calor). |
 | Luz (analógica) | LDR | **0.10** | 0, 1 | Energía disponible para evaporar. |
 
@@ -234,7 +234,7 @@ scoreFinal = riesgoNivel*0.40 + riesgoHum*0.20 + riesgoTemp*0.10 + riesgoLuz*0.1
 | WiFi | Interno (sin pin dedicado) | Módulo WiFi integrado del ESP32, usado por `tareaRed` |
 | Raspberry Pi 5 (gateway) | Conexión inalámbrica a la misma WLAN | **Challenge #3.** No se cablea al ESP32: se comunican por Wi-Fi mediante MQTT. El ESP32 la encuentra por mDNS como `gateway-hidrico.local` (con una IP de respaldo) |
 
-Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (enlace en [Anexos](07-Anexos)).
+Ver el diagrama de conexión completo (`diagram.json`) en el proyecto de Wokwi (enlace en [Anexos](06‐Anexos)).
 
 ## 2.6 Estándares de diseño de ingeniería aplicados
 
