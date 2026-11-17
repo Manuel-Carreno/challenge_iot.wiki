@@ -387,7 +387,21 @@ Una sola tabla, `lecturas`, guarda tanto la telemetría en vivo (`origen = 'mqtt
 **Dashboard "Monitoreo hídrico – nodo01":** Estado del tanque, Nivel actual, Horas a nivel crítico (IA), Recomendación de IA, Silenciar alarma, Fallo de sensor, Anomalía (IA), Valores actuales, Histórico del nivel (24 h) y Temperatura y humedad.
 
 **Notificaciones por correo (eventos de Ubidots):** ALERTA (tanque en riesgo), CRÍTICO, Sale de CRÍTICO, Normalizado, FALLA DE SENSOR y Sensor recuperado.
-> *[PENDIENTE, Camilo: para cada evento, la condición exacta (variable y valor), los destinatarios y el mensaje. Agregar pantallazos de la configuración.]*
+
+**Evidencia:**
+
+<img width="800" height="1600" alt="TanqueAlerta" src="https://github.com/user-attachments/assets/7ecc7d23-0d0f-4c5c-b3f3-71e734e5032f" />
+
+<img width="774" height="1600" alt="TanqueCritico" src="https://github.com/user-attachments/assets/203e3e27-73fa-42c6-ad40-3dd65f6c90ac" />
+
+<img width="813" height="1600" alt="CambioCritico" src="https://github.com/user-attachments/assets/6db028e9-7f46-4f73-82b2-e1926bec3deb" />
+
+<img width="1170" height="1214" alt="TanqueNormal" src="https://github.com/user-attachments/assets/92c9cca1-24b2-4697-91ec-86827f649390" />
+
+<img width="768" height="1600" alt="FallaSensor" src="https://github.com/user-attachments/assets/28deba2b-654d-410c-9c85-fdeb82ed9085" />
+
+<img width="809" height="1600" alt="Sensor Recuperado" src="https://github.com/user-attachments/assets/6161ff7c-e53d-446f-902f-cfd536c8ed8b" />
+
 
 **Acceso restringido:** el tablero solo es accesible con una cuenta de Ubidots autorizada. *[PENDIENTE, Camilo: indicar si se compartió por usuarios de la organización o por enlace con contraseña.]*
 
