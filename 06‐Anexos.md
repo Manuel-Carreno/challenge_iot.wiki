@@ -4083,8 +4083,25 @@ def riesgo_24h(horas_a_critico: float | None, estado_actual: int | None, anomali
     return "BAJO"
 ```
 
-## 6.6 Configuración de Ubidots
-*[PENDIENTE, Camilo: pantallazos del dashboard, de los dispositivos `nodo01` y `nodo01-ctrl` y de cada evento de correo (condición, destinatarios y mensaje).]*
+## 6.6 Evidencias del Challenge #3
 
-## 6.7 Evidencias del Challenge #3
-*[Subir aquí, arrastrándolos al editor de la Wiki, los pantallazos del video: monitor serial, log del gateway, Ubidots en Normal y en Crítico, y Gmail con las notificaciones.]*
+### Serial Monitor, Gateway y Ubidots
+
+<img width="1766" height="737" alt="Serial Monitor" src="https://github.com/user-attachments/assets/8caa961e-fd8d-414b-9867-158b937fd97a" />
+
+<img width="1917" height="732" alt="GATEWAY" src="https://github.com/user-attachments/assets/e15c26c1-a2d0-47c5-995b-e074fd904694" />
+
+<img width="1917" height="795" alt="Ubidots" src="https://github.com/user-attachments/assets/a36e409a-a2c8-4374-9335-6091b5981354" />
+
+### Algunos correos
+
+<img width="800" height="1600" alt="TanqueAlerta" src="https://github.com/user-attachments/assets/657497eb-113e-49a4-8a0a-a0fe9e1b49ec" />
+
+<img width="774" height="1600" alt="TanqueCritico" src="https://github.com/user-attachments/assets/e404f821-58e8-4ecc-b794-92654da907c1" />
+
+### Montaje
+
+<img width="1212" height="757" alt="Montaje" src="https://github.com/user-attachments/assets/a8ecf1c8-d7ac-47c4-a4b7-2bac88eb676b" />
+
+<img width="785" height="441" alt="Montaje2" src="https://github.com/user-attachments/assets/9d4b56cb-c216-4dd9-8d06-9666041a9519" />
+
