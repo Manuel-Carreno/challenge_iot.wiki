@@ -31,7 +31,7 @@ ESP32 (nodo01) ──MQTT──▶ Mosquitto + Gateway (Raspberry Pi 5) ──MQ
 
 ## 🎥 Video del Challenge #3
 
-[Video demostrativo y explicativo de la validación (Challenge #3)](PEGAR_ENLACE_DEL_VIDEO)
+[Video demostrativo y explicativo de la validación (Challenge #3)](https://drive.google.com/file/d/1_Ux-H3PZTg9MdRX9qblSZhip40ruQIOa/view?usp=sharing)
 
 ## Equipo
 
