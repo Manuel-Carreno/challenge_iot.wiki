@@ -19,8 +19,8 @@ Claude (Anthropic), a través de la interfaz de chat de claude.ai. En Challenge 
 * [Guión](https://claude.ai/share/6ff5c3dd-3508-457d-bea3-104edf995089)
 
 **Challenge #3:**
-* [Guion del video, edición y actualización de la Wiki](PEGAR_ENLACE_COMPARTIDO_DE_ESTA_CONVERSACION)
-* *[Agregar los enlaces de las conversaciones usadas para el firmware MQTT, el gateway y el módulo de IA, si las hubo]*
+* [Guion del video, edición y actualización de la Wiki](https://claude.ai/share/3e5e0a6e-1e31-4de2-9ba0-bf05bc609912)
+* [Configuración](https://claude.ai/share/ff888705-6eb5-44b3-ba5b-59828bd13cab)
 
 Instrucciones principales enviadas a la IA en Challenge #3 (resumen fiel de las solicitudes):
 1. "Dame el guion de lo que debe decir cada uno de los tres integrantes en su video, siguiendo el recorrido que ya grabamos (prototipo en verde, publicación MQTT, Ubidots en verde, alarma, cambio de la recomendación de la IA y silenciar la alarma), y las indicaciones de edición."
